@@ -1795,7 +1795,9 @@ function applyTheme(){const r=document.documentElement,sk=S.skin||'brand';
   if(sk==='classic')r.removeAttribute('data-skin');else r.dataset.skin=sk;
   const m=S.mode||'auto';if(m==='auto'){if(r.dataset.themeBy==='app'){r.removeAttribute('data-theme');delete r.dataset.themeBy}}else{r.dataset.theme=m;r.dataset.themeBy='app'}
   try{let mt=document.querySelector('meta[name="theme-color"]');if(!mt){mt=document.createElement('meta');mt.name='theme-color';document.head.appendChild(mt)}
-    mt.content=getComputedStyle(r).getPropertyValue('--bg').trim()||'#18201E'}catch(e){}}
+    mt.content=getComputedStyle(r).getPropertyValue('--bg').trim()||'#18201E';
+    if(window.Android&&window.Android.setBarColor)window.Android.setBarColor(mt.content)}catch(e){}}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme())}catch(e){}
 function appearanceCard(){const sk=S.skin||'brand',m=S.mode||'auto';
   return `<div class="card"><h2>Appearance</h2><p class="muted">Pick a colour theme. It changes straight away.</p>
    <div class="skins" role="group" aria-label="Colour theme">${SKINS.map(([k,n,d,c])=>`<button type="button" class="skin ${sk===k?'on':''}" data-act="skin" data-v="${k}" aria-pressed="${sk===k}"><span class="dots">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span>${n}<small>${d}</small></button>`).join('')}</div>

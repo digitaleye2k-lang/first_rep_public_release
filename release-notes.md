@@ -1,4 +1,4 @@
-**First Rep 3.6**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+**First Rep 3.6.1**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
 
 - Weekly plans for weight loss, muscle, strength or fitness
 - Step-by-step guides and stick-figure animations for every exercise
@@ -11,3 +11,5 @@
 **iPhone:** open https://digitaleye2k-lang.github.io/first_rep_public_release/ in Safari → Share → Add to Home Screen.
 
 Free with occasional ads (Unity Ads). [Privacy policy](https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html)
+
+Fixed in 3.6.1: the bottom menu no longer hides behind Android navigation buttons.
