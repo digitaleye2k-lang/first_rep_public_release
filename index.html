@@ -32,6 +32,33 @@
   --bg:#121715; --surface:#1B2220; --sunk:#232C29; --ink:#E7ECE9; --muted:#9CA8A3; --line:#2F3A36;
   --red:#F0675C; --blue:#6E9BE6; --yellow:#E2B33C; --green:#5CC086; --onplate:#101413; --shadow:0 1px 0 rgba(0,0,0,.3);
   color-scheme:dark}
+
+/* Colour themes ("skins"), chosen in Save > Appearance. Each has a light and a dark set. Classic = the original tokens above. */
+:root[data-skin="brand"]{--bg:#F4F1EE;--surface:#FFFFFF;--sunk:#ECE6E1;--ink:#141414;--muted:#5F5853;--line:#DCD4CD;--red:#D3221A;--blue:#2457B0;--yellow:#9A6E00;--green:#1E7A47;--onplate:#FFFFFF;--accent:#D3221A;color-scheme:light}
+@media (prefers-color-scheme: dark){:root[data-skin="brand"]:not([data-theme="light"]){--bg:#0A0A0A;--surface:#161616;--sunk:#222222;--ink:#F4F4F4;--muted:#A6A6A6;--line:#2D2D2D;--red:#FF4036;--blue:#64A0FF;--yellow:#FFC23D;--green:#3AD47F;--onplate:#0A0A0A;--accent:#FF4036;color-scheme:dark}}
+:root[data-skin="brand"][data-theme="dark"]{--bg:#0A0A0A;--surface:#161616;--sunk:#222222;--ink:#F4F4F4;--muted:#A6A6A6;--line:#2D2D2D;--red:#FF4036;--blue:#64A0FF;--yellow:#FFC23D;--green:#3AD47F;--onplate:#0A0A0A;--accent:#FF4036;color-scheme:dark}
+:root[data-skin="ocean"]{--bg:#EDF4F8;--surface:#FFFFFF;--sunk:#DFEAF1;--ink:#0F2533;--muted:#4D6474;--line:#C6D7E2;--red:#C23A3A;--blue:#0069A8;--yellow:#8F6A00;--green:#0F7B62;--onplate:#FFFFFF;--accent:#0069A8;color-scheme:light}
+@media (prefers-color-scheme: dark){:root[data-skin="ocean"]:not([data-theme="light"]){--bg:#08141D;--surface:#0F202C;--sunk:#16303F;--ink:#E5F1F8;--muted:#93AEC0;--line:#20394A;--red:#FF6B6B;--blue:#46B6F5;--yellow:#F2C14E;--green:#37D3A6;--onplate:#08141D;--accent:#46B6F5;color-scheme:dark}}
+:root[data-skin="ocean"][data-theme="dark"]{--bg:#08141D;--surface:#0F202C;--sunk:#16303F;--ink:#E5F1F8;--muted:#93AEC0;--line:#20394A;--red:#FF6B6B;--blue:#46B6F5;--yellow:#F2C14E;--green:#37D3A6;--onplate:#08141D;--accent:#46B6F5;color-scheme:dark}
+:root[data-skin="sunset"]{--bg:#FBF2F0;--surface:#FFFFFF;--sunk:#F3E2DE;--ink:#2A1420;--muted:#6E5460;--line:#E7D0CB;--red:#C9264F;--blue:#5B4BC4;--yellow:#A35D00;--green:#2C7A55;--onplate:#FFFFFF;--accent:#C9264F;color-scheme:light}
+@media (prefers-color-scheme: dark){:root[data-skin="sunset"]:not([data-theme="light"]){--bg:#170C12;--surface:#22131B;--sunk:#301B26;--ink:#F8E9EF;--muted:#BFA2AE;--line:#3D2431;--red:#FF5C8A;--blue:#9D8CFF;--yellow:#FFB357;--green:#52D39A;--onplate:#170C12;--accent:#FF5C8A;color-scheme:dark}}
+:root[data-skin="sunset"][data-theme="dark"]{--bg:#170C12;--surface:#22131B;--sunk:#301B26;--ink:#F8E9EF;--muted:#BFA2AE;--line:#3D2431;--red:#FF5C8A;--blue:#9D8CFF;--yellow:#FFB357;--green:#52D39A;--onplate:#170C12;--accent:#FF5C8A;color-scheme:dark}
+:root[data-skin="forest"]{--bg:#F0F4EC;--surface:#FFFFFF;--sunk:#E1E9DA;--ink:#15221A;--muted:#526354;--line:#C9D6C2;--red:#B8402F;--blue:#2F5FA0;--yellow:#8A6A00;--green:#2B7A32;--onplate:#FFFFFF;--accent:#2B7A32;color-scheme:light}
+@media (prefers-color-scheme: dark){:root[data-skin="forest"]:not([data-theme="light"]){--bg:#0C140F;--surface:#131F18;--sunk:#1B2B21;--ink:#E5F0E7;--muted:#9AB09F;--line:#25382C;--red:#F47560;--blue:#73A6F0;--yellow:#E8C14A;--green:#5ECB74;--onplate:#0C140F;--accent:#5ECB74;color-scheme:dark}}
+:root[data-skin="forest"][data-theme="dark"]{--bg:#0C140F;--surface:#131F18;--sunk:#1B2B21;--ink:#E5F0E7;--muted:#9AB09F;--line:#25382C;--red:#F47560;--blue:#73A6F0;--yellow:#E8C14A;--green:#5ECB74;--onplate:#0C140F;--accent:#5ECB74;color-scheme:dark}
+:root nav.tabs button.on{color:var(--accent,var(--ink));border-top-color:var(--accent,var(--ink))}
+:root[data-skin] h1{color:var(--ink)}
+:root[data-skin] .eyebrow{color:var(--accent,var(--muted))}
+:root[data-skin] .about-hero img{box-shadow:0 8px 24px -10px var(--accent)}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.skin{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font:inherit;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
+.skin.on{border-color:var(--accent,var(--ink));box-shadow:0 0 0 2px var(--accent,var(--ink)) inset}
+.skin .dots{display:flex;gap:4px}.skin .dots i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(127,127,127,.35)}
+.skin small{font-weight:400;color:var(--muted);font-size:.8rem}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:11px 6px;font-weight:700;color:var(--ink)}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button.on{background:var(--accent,var(--ink));color:var(--onplate)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;
@@ -1736,7 +1763,7 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='3.5';
+const APP_VER='3.6';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 function vAbout(){
@@ -1760,9 +1787,25 @@ function vAbout(){
    </ul></div>
   <p class="hint" style="text-align:center">Made with care in the UK · DIGITALE EYE Softwares</p>`}
 
+
+/* ---------- Appearance ---------- */
+const SKINS=[['brand','First Rep','Black & red, like the logo',['#0A0A0A','#FF4036','#F4F4F4']],['classic','Classic','The original calm green-grey',['#18201E','#5CC086','#EDEFEC']],
+ ['ocean','Ocean','Deep blue & aqua',['#08141D','#46B6F5','#37D3A6']],['sunset','Sunset','Pink & purple',['#22131B','#FF5C8A','#9D8CFF']],['forest','Forest','Greens & earth',['#131F18','#5ECB74','#E8C14A']]];
+function applyTheme(){const r=document.documentElement,sk=S.skin||'brand';
+  if(sk==='classic')r.removeAttribute('data-skin');else r.dataset.skin=sk;
+  const m=S.mode||'auto';if(m==='auto'){if(r.dataset.themeBy==='app'){r.removeAttribute('data-theme');delete r.dataset.themeBy}}else{r.dataset.theme=m;r.dataset.themeBy='app'}
+  try{let mt=document.querySelector('meta[name="theme-color"]');if(!mt){mt=document.createElement('meta');mt.name='theme-color';document.head.appendChild(mt)}
+    mt.content=getComputedStyle(r).getPropertyValue('--bg').trim()||'#18201E'}catch(e){}}
+function appearanceCard(){const sk=S.skin||'brand',m=S.mode||'auto';
+  return `<div class="card"><h2>Appearance</h2><p class="muted">Pick a colour theme. It changes straight away.</p>
+   <div class="skins" role="group" aria-label="Colour theme">${SKINS.map(([k,n,d,c])=>`<button type="button" class="skin ${sk===k?'on':''}" data-act="skin" data-v="${k}" aria-pressed="${sk===k}"><span class="dots">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span>${n}<small>${d}</small></button>`).join('')}</div>
+   <h3 style="margin-top:6px">Light or dark</h3>
+   <div class="seg" role="group" aria-label="Light or dark">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button type="button" class="${m===k?'on':''}" data-act="mode" data-v="${k}" aria-pressed="${m===k}">${n}</button>`).join('')}</div>
+   <p class="hint">Auto follows your phone's dark mode setting.</p></div>`}
 function vBackup(){
-  return `<header class="meta"><span class="eyebrow">Keep your data</span><h1>Save & analyse</h1></header>
+  return `<header class="meta"><span class="eyebrow">Keep your data</span><h1>Save &amp; settings</h1></header>
   <button type="button" class="aboutlink" data-act="about"><span>ⓘ About First Rep</span><span class="muted">by DIGITALE EYE Softwares ›</span></button>
+  ${appearanceCard()}
   ${storageOK?'':'<div class="note">This browser is blocking storage, so progress will be lost when you close the page. Copy the export below after each workout.</div>'}
   <div class="card"><h2>Export</h2><p>Your progress is saved on this phone only. Every week or two, save a backup file or copy it somewhere safe, like a note or an email to yourself.</p>
    <p>To get an analysis, attach the file (or paste the text) in a chat with Claude and ask: <i>"How am I doing with my goal? What should I change next week?"</i></p>
@@ -1875,6 +1918,8 @@ app.addEventListener('click',e=>{
     save();tab='today';selDay=dayOf(new Date());selDate=today();toast(first?'Your plan is ready':'Plan updated');window.scrollTo(0,0)}
   else if(a==='gobasics'){tab='basics';window.scrollTo(0,0)}
   else if(a==='gowork'){tab='today';window.scrollTo(0,0)}
+  else if(a==='skin'){S.skin=b.dataset.v;save();applyTheme();render();return}
+  else if(a==='mode'){S.mode=b.dataset.v;save();applyTheme();render();return}
   else if(a==='about'){aboutFrom=tab;tab='about';render();window.scrollTo(0,0);return}
   else if(a==='aboutback'){tab=aboutFrom||'backup';render();window.scrollTo(0,0);return}
   else if(a==='adprivacy'){try{window.Android.privacyOptions()}catch(err){}return}
@@ -1929,6 +1974,7 @@ app.addEventListener('change',e=>{
   const nx=document.getElementById('kg-'+i+'-'+(j+1));if(nx&&!nx.value&&st.kgs[j])nx.placeholder=st.kgs[j];
 });
 
+applyTheme();
 render();
 pushWatch();
 try{if(window.Android&&window.Android.ready)window.Android.ready()}catch(e){}
