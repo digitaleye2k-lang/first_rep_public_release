@@ -232,6 +232,9 @@ details ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;g
 .madeby{font-family:var(--display);font-size:1.3rem;text-transform:uppercase;letter-spacing:.03em}.madeby b{color:var(--red)}
 .credits{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:.95rem}
 .aboutlink{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;font:inherit;font-weight:700;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.guidelink{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;margin:4px 0}
+.guidelink .gi{flex:none;width:42px;height:42px;border-radius:10px;background:var(--accent,var(--red));color:var(--onplate);display:grid;place-items:center;font:700 .8rem var(--display);letter-spacing:.05em}
+.guidelink>span:nth-child(2){display:flex;flex-direction:column;flex:1}.guidelink small{color:var(--muted);font-size:.82rem}
 .aboutlink .muted{font-weight:400;font-size:.85rem}
 h3.rv{font-size:1.15rem;text-transform:uppercase;letter-spacing:.03em}h3.rv.good{color:var(--green)}h3.rv.fix{color:var(--blue)}
 .rvlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
@@ -1354,6 +1357,7 @@ function vBasics(){
    <li>Wipe the seat and handles after you use a machine. There's usually spray and paper nearby.</li>
    <li>Someone on the machine you need? Do the next exercise first and come back.</li></ol></div>
   <div class="card"><h2>Using this app</h2>
+<a class="guidelink" href="https://digitaleye2k-lang.github.io/first_rep_public_release/First-Rep-Guide.pdf" target="_blank" rel="noopener"><span class="gi">PDF</span><span><b>The complete guide</b><small>Every feature explained, with pictures · 18 pages</small></span><span aria-hidden="true">›</span></a>
    <ol class="steps"><li><b>Cardio:</b> tap Start. When it beeps, tap "Yes, mark done".</li>
    <li><b>Machines:</b> do your reps, tap Set 1. Rest until it beeps. Repeat for each set.</li>
    <li><b>At the end:</b> tap Finish workout.</li>
@@ -1763,7 +1767,7 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='3.6';
+const APP_VER='3.6.2';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 function vAbout(){
@@ -1777,6 +1781,7 @@ function vAbout(){
    ${privacyNeeded()?'<button type="button" class="btn" data-act="adprivacy">Change my ad choice</button>':''}
    <p class="hint">You can also reset or delete your advertising ID in your phone's Settings → Privacy → Ads.</p>`:''}</div>
   <div class="card"><h2>Health note</h2><p>This app gives general fitness information, not medical advice. If you have a health condition, are pregnant, or haven't exercised in a long time, check with your GP first. Stop if you feel chest pain, faintness or sharp pain.</p></div>
+  <div class="card"><h2>Help</h2><a class="guidelink" href="https://digitaleye2k-lang.github.io/first_rep_public_release/First-Rep-Guide.pdf" target="_blank" rel="noopener"><span class="gi">PDF</span><span><b>The complete guide</b><small>Every feature explained, with pictures · 18 pages</small></span><span aria-hidden="true">›</span></a><p class="hint">Questions or ideas? Email <a href="mailto:iphonekid220@gmail.com">iphonekid220@gmail.com</a>.</p></div>
   <div class="card"><h2>Credits</h2>
    <ul class="credits">
     <li><b>Design, code and animations:</b> DIGITALE EYE Softwares.</li>
@@ -1807,6 +1812,7 @@ function appearanceCard(){const sk=S.skin||'brand',m=S.mode||'auto';
 function vBackup(){
   return `<header class="meta"><span class="eyebrow">Keep your data</span><h1>Save &amp; settings</h1></header>
   <button type="button" class="aboutlink" data-act="about"><span>ⓘ About First Rep</span><span class="muted">by DIGITALE EYE Softwares ›</span></button>
+  <a class="guidelink" href="https://digitaleye2k-lang.github.io/first_rep_public_release/First-Rep-Guide.pdf" target="_blank" rel="noopener"><span class="gi">PDF</span><span><b>The complete guide</b><small>Every feature explained, with pictures · 18 pages</small></span><span aria-hidden="true">›</span></a>
   ${appearanceCard()}
   ${storageOK?'':'<div class="note">This browser is blocking storage, so progress will be lost when you close the page. Copy the export below after each workout.</div>'}
   <div class="card"><h2>Export</h2><p>Your progress is saved on this phone only. Every week or two, save a backup file or copy it somewhere safe, like a note or an email to yourself.</p>
