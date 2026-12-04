@@ -1,16 +1,18 @@
-**First Rep 3.6.2**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+**First Rep 3.7**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
 
-- Weekly plans for weight loss, muscle, strength or fitness
-- Step-by-step guides and stick-figure animations for every exercise
-- Popular moves from top fitness creators, each with a science check
-- Set timers, weight tracking and a coach review in Stats
-- Simple food guide
-- 5 colour themes (First Rep, Classic, Ocean, Sunset, Forest) with light & dark mode
+New in 3.7:
+- Timer sounds: Calm, Normal, Alert, Vibrate only, or your own sound file, with a volume slider
+- Your own workouts (leg day, chest day, arms…) with "Make it better" suggestions
+- Swap any day's workout, once or every week, even on rest days
+- Gym door code, one tap away on the Today screen
+- Music controls for Spotify, YouTube Music and YouTube
+- Gym Games (beta): Dice Duel, Spin the Wheel, Deck of Cards, Gym Bingo, Boss Battle
+- Ads now appear after every 3rd finished workout and when you win a Gym Game (never mid-set)
 
-**Install on Android:** download **FirstRep.apk** below, open it, and allow "Install unknown apps" if your phone asks.
+Full history: https://digitaleye2k-lang.github.io/first_rep_public_release/changelog.html
+User guide (PDF): https://digitaleye2k-lang.github.io/first_rep_public_release/First-Rep-Guide.pdf
+
+**Install on Android:** download **FirstRep.apk** below, open it, and allow "Install unknown apps" if your phone asks. Installing over an older version keeps your data.
 **iPhone:** open https://digitaleye2k-lang.github.io/first_rep_public_release/ in Safari → Share → Add to Home Screen.
 
 Free with occasional ads (Unity Ads). [Privacy policy](https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html)
-
-New in 3.6.2: a link to the complete user guide (PDF) in Basics, Save and About: https://digitaleye2k-lang.github.io/first_rep_public_release/First-Rep-Guide.pdf
-Fixed in 3.6.1: the bottom menu no longer hides behind Android navigation buttons.

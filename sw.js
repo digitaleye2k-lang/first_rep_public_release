@@ -1,5 +1,5 @@
 // Keeps First Rep working offline in the gym. Bump VERSION when the app changes.
-const VERSION = 'first-rep-v5';
+const VERSION = 'first-rep-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
