@@ -1,4 +1,4 @@
-**First Rep 3.7**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+**First Rep 3.7.1**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
 
 New in 3.7:
 - Timer sounds: Calm, Normal, Alert, Vibrate only, or your own sound file, with a volume slider
@@ -16,3 +16,5 @@ User guide (PDF): https://digitaleye2k-lang.github.io/first_rep_public_release/F
 **iPhone:** open https://digitaleye2k-lang.github.io/first_rep_public_release/ in Safari → Share → Add to Home Screen.
 
 Free with occasional ads (Unity Ads). [Privacy policy](https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html)
+
+Fixed in 3.7.1: the APK is now also signed in the older (v1) format, so stores like APKPure can verify it.
