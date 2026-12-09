@@ -2102,11 +2102,12 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='3.7.2';
+const APP_VER='3.7.3';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 
 const CHANGES=[
+ ['3.7.3','9 December 2026',['Works on tablets and foldables, and turns sideways with your phone.','Updated Android libraries for Google Play.']],
  ['3.7.2','8 December 2026',['Ready for Google Play: smaller set of Android permissions.','"What\'s new" now opens right here in the app.']],
  ['3.7','3 December 2026',['Timer sounds: Calm, Normal, Alert, Vibrate only or your own sound, with volume.','Your own workouts, with "Make it better" tips from your plan, Moves and the research.','Swap any day\'s workout, just once or every week, even on rest days.','Gym door code, one tap away on Today.','Music controls for Spotify, YouTube Music and YouTube (Android).','Gym Games (beta): Dice Duel, Spin the Wheel, Deck of Cards, Gym Bingo and Boss Battle.']],
  ['3.6','29 November 2026',['Five colour themes and Light, Dark or Auto mode.','The complete user guide (PDF), linked from Basics, Save and About.','The bottom menu no longer hides behind Android navigation buttons.']],
