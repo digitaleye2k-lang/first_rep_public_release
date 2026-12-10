@@ -2123,11 +2123,12 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='3.8';
+const APP_VER='3.8.1';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 
 const CHANGES=[
+ ['3.8.1','10 December 2026',['Google Play version: switched to a new ad unit.']],
  ['3.8','10 December 2026',['7 new colour themes: Midnight, Neon, Lava, Royal, Rose gold, Coffee and Mono.','Android: your workout, rest countdown and timer show in the notification bar, with Pause, +30s, Skip and Start/Finish buttons.','Android: new Exit app button in Settings, and Back twice on Today closes the app.']],
  ['3.7.3','9 December 2026',['Works on tablets and foldables, and turns sideways with your phone.','Updated Android libraries for Google Play.']],
  ['3.7.2','8 December 2026',['Ready for Google Play: smaller set of Android permissions.','"What\'s new" now opens right here in the app.']],
