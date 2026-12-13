@@ -1736,6 +1736,14 @@ setTimeout(()=>{try{checkBadges(true)}catch(e){}widgetSync(true);
   try{const a=window.Android&&window.Android.takeLaunchAct&&window.Android.takeLaunchAct();if(a)widgetAct(a)}catch(e){}},500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')widgetSync(true)});
 
+
+/* ---------- 3.10: rewarded video = 3 days with no ads (Google Play version) ---------- */
+function adFreeCard(){const A=window.Android;if(!isPlayApp()||!A||!A.showRewarded)return '';let ms=0;try{ms=+A.adFreeMs()||0}catch(e){}
+  if(ms>0){const h=Math.ceil(ms/3600000),d=Math.floor(h/24);
+    return `<div class="card"><h2>✅ No ads right now</h2><p class="muted">Thanks for watching! First Rep won't show any ads for about <b>${[d?d+' day'+(d>1?'s':''):'',h%24?h%24+' hour'+(h%24>1?'s':''):''].filter(Boolean).join(' ')}</b>.</p></div>`}
+  return `<div class="card"><h2>Want a break from ads?</h2><p class="muted">Watch one short video (about 30 seconds) and First Rep shows <b>no ads for 3 days</b>. It's your choice, and it helps keep the app free.</p>
+   <button type="button" class="btn primary" data-act="rewarded">▶ Watch a video · 3 days ad-free</button></div>`}
+window.onReward=ok=>{if(ok){toast('🎉 Thanks! No ads for the next 3 days');}else toast('No reward this time. The video has to play to the end.');if(tab==='backup')render()};
 /* ---------- render ---------- */
 const app=document.getElementById('app');
 function render(){
@@ -2314,11 +2322,12 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='3.9';
+const APP_VER='3.10';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 
 const CHANGES=[
+ ['3.10','13 December 2026',['Google Play version: ads now come from Google AdMob, with Google\'s consent form for UK and EU users.','New: watch one short video for 3 days with no ads (Save & settings).']],
  ['3.9','13 December 2026',['Voice coach: talks you through sets, rest and what\'s next, in English or Urdu. Your music goes quieter while it speaks.','First week cards: what to bring, gym manners, what to do if a machine is taken, quiet times.','Streaks and 17 badges in Stats.','Share pictures: a story-size image of your workout, progress or a new badge, ready for Instagram.','Android: home screen widget with your next workout, streak, door code and a Start button.']],
  ['3.8.1','10 December 2026',['Google Play version: switched to a new ad unit.']],
  ['3.8','10 December 2026',['7 new colour themes: Midnight, Neon, Lava, Royal, Rose gold, Coffee and Mono.','Android: your workout, rest countdown and timer show in the notification bar, with Pause, +30s, Skip and Start/Finish buttons.','Android: new Exit app button in Settings, and Back twice on Today closes the app.']],
@@ -2340,7 +2349,7 @@ function vAbout(){
    <p class="madeby">Made by <b>DIGITALE EYE Softwares</b></p><p class="muted" style="margin-top:-6px">© ${new Date().getFullYear()} DIGITALE EYE Softwares. All rights reserved.</p></div>
   <div class="card"><h2>Your privacy</h2>
    <p>There's no account and no sign-up. Your workouts, weights and notes are saved <b>only on this phone</b>. We never see them. They leave your phone only if you save or copy a backup yourself.</p>
-   ${isPlayApp()?`<p>This version is free because it sometimes shows one full-screen ad from <b>Unity Ads</b> (Unity LevelPlay): after every few finished workouts, and when you finish a Gym Game. Never in the middle of a set. To show ads, Unity and its ad partners may use your phone's advertising ID and basic device information. You chose whether ads can be personalised when you first opened the app, and you can change it below.</p>
+   ${isPlayApp()?`<p>This version is free because it sometimes shows one full-screen ad from <b>Google AdMob</b>: after every few finished workouts, and when you finish a Gym Game. Never in the middle of a set. Want a break? Watch one short video in Save &amp; settings for <b>3 days with no ads</b>. To show ads, Google and its partners may use your phone's advertising ID and basic device information. If you're in the UK or EU, Google's consent form asked whether ads can be personalised, and you can change it below.</p>
    ${privacyNeeded()?'<button type="button" class="btn" data-act="adprivacy">Change my ad choice</button>':''}
    <p class="hint">You can also reset or delete your advertising ID in your phone's Settings → Privacy → Ads.</p>`:''}</div>
   <div class="card"><h2>Health note</h2><p>This app gives general fitness information, not medical advice. If you have a health condition, are pregnant, or haven't exercised in a long time, check with your GP first. Stop if you feel chest pain, faintness or sharp pain.</p></div>
@@ -2378,6 +2387,7 @@ function vBackup(){
   <a class="guidelink" href="https://digitaleye2k-lang.github.io/first_rep_public_release/First-Rep-Guide.pdf" target="_blank" rel="noopener"><span class="gi">PDF</span><span><b>The complete guide</b><small>Every feature explained, with pictures · 24 pages</small></span><span aria-hidden="true">›</span></a>
   ${appearanceCard()}
   ${soundCard()}
+  ${adFreeCard()}
   ${phoneCard()}
   ${voiceCard()}
   ${doorCard()}
@@ -2441,7 +2451,7 @@ function adSheet(){const host=$('sheetHost');let st='';try{st=window.Android.adS
   host.innerHTML=`<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" style="--day:var(--ink)">
    <span class="eyebrow">Ad check</span><h2>Why isn't an ad showing?</h2>
    <p style="white-space:pre-line">${st.replace(/</g,'&lt;')}</p>
-   <div class="row"><button class="btn primary" type="button" data-ad="show">Show an ad now</button><button class="btn" type="button" data-ad="suite">Unity test suite</button><button class="btn ghost" type="button" data-ad="close">Close</button></div></div></div>`;
+   <div class="row"><button class="btn primary" type="button" data-ad="show">Show an ad now</button><button class="btn" type="button" data-ad="suite">Ad inspector</button><button class="btn ghost" type="button" data-ad="close">Close</button></div></div></div>`;
   host.onclick=e=>{const b=e.target.closest('[data-ad]');if(!b){if(e.target.classList.contains('scrim'))host.innerHTML='';return}
     const v=b.dataset.ad;host.innerHTML='';try{if(v==='show')window.Android.showTestAd();if(v==='suite')window.Android.adTestSuite()}catch(err){}}}
 /* ---------- notification bar, Back button and Exit (Android app) ---------- */
@@ -2562,6 +2572,7 @@ app.addEventListener('click',e=>{
   else if(a==='sharewk'){shareSheet('workout',selDate+'|'+selDay);return}
   else if(a==='shareprog'){shareSheet('progress');return}
   else if(a==='badge'){const bd=BADGES.find(x=>x[0]===b.dataset.id);if(!bd)return;if((S.badges||{})[bd[0]])badgeSheet(bd,0);else toast('🔒 '+bd[2]+': '+bd[3]);return}
+  else if(a==='rewarded'){try{window.Android.showRewarded()}catch(err){}return}
   else if(a==='notif'){S.notif=b.dataset.v==='1';save();notifSync(true);render();return}
   else if(a==='exitapp'){try{window.Android.exitApp()}catch(err){}return}
   else if(a==='skin'){S.skin=b.dataset.v;save();applyTheme();render();return}
