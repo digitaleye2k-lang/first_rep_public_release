@@ -23,7 +23,7 @@ All in ONE APP for all your fitness needs and training. Made by **DIGITALE EYE S
 [Download the complete guide (PDF, 24 pages)](https://digitaleye2k-lang.github.io/first_rep_public_release/First-Rep-Guide.pdf): every feature explained, with pictures.
 
 ## Privacy
-[Privacy policy](https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html). Free with occasional ads (Unity Ads).
+[Privacy policy](https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html). Free with occasional ads (Google AdMob).
 Your workouts stay on your phone.
 
 ## Contact

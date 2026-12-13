@@ -15,6 +15,6 @@ User guide (PDF): https://digitaleye2k-lang.github.io/first_rep_public_release/F
 **Install on Android:** download **FirstRep.apk** below, open it, and allow "Install unknown apps" if your phone asks. Installing over an older version keeps your data.
 **iPhone:** open https://digitaleye2k-lang.github.io/first_rep_public_release/ in Safari → Share → Add to Home Screen.
 
-Free with occasional ads (Unity Ads). [Privacy policy](https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html)
+Free with occasional ads (Google AdMob). [Privacy policy](https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html)
 
 Fixed in 3.7.1: the APK is now also signed in the older (v1) format, so stores like APKPure can verify it.
