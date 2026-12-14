@@ -2322,11 +2322,12 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='3.10';
+const APP_VER='3.10.1';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 
 const CHANGES=[
+ ['3.10.1','14 December 2026',['Google Play version: smaller and faster, and updated for how Android 15 and 16 draw the screen.']],
  ['3.10','13 December 2026',['Google Play version: ads now come from Google AdMob, with Google\'s consent form for UK and EU users.','New: watch one short video for 3 days with no ads (Save & settings).']],
  ['3.9','13 December 2026',['Voice coach: talks you through sets, rest and what\'s next, in English or Urdu. Your music goes quieter while it speaks.','First week cards: what to bring, gym manners, what to do if a machine is taken, quiet times.','Streaks and 17 badges in Stats.','Share pictures: a story-size image of your workout, progress or a new badge, ready for Instagram.','Android: home screen widget with your next workout, streak, door code and a Start button.']],
  ['3.8.1','10 December 2026',['Google Play version: switched to a new ad unit.']],
