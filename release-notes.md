@@ -1,4 +1,4 @@
-**First Rep 3.10.1**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+**GymStart 3.11**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
 
 New in 3.7:
 - Timer sounds: Calm, Normal, Alert, Vibrate only, or your own sound file, with a volume slider

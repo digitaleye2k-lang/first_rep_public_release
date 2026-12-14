@@ -1,6 +1,6 @@
 {
-  "name": "First Rep",
-  "short_name": "First Rep",
+  "name": "GymStart",
+  "short_name": "GymStart",
   "description": "Beginner gym plans with step-by-step machine guides, timers, food tips and progress tracking.",
   "start_url": "./",
   "scope": "./",

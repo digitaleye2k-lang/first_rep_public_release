@@ -1,4 +1,4 @@
-# First Rep
+# GymStart
 
 All in ONE APP for all your fitness needs and training. Made by **DIGITALE EYE Softwares**.
 
