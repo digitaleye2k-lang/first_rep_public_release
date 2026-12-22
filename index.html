@@ -514,6 +514,14 @@ main.enter{animation:enter .22s ease-out}
 .btn{border-radius:14px;min-height:48px;transition:transform .08s,filter .15s}
 .btn:active{transform:scale(.97)}
 .sheet{border-radius:24px;max-width:560px}
+.qsub{font-size:1rem;margin:10px 0 6px;color:var(--muted);font-family:var(--body);text-transform:none;letter-spacing:0}
+.opts.agegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.opts.agegrid .opt{padding:12px 4px;text-align:center;justify-content:center}
+.opts.sexgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.opts.sexgrid .opt{padding:12px 6px;text-align:center;justify-content:center}
+@media (max-width:380px){.opts.agegrid{grid-template-columns:repeat(3,1fr)}}
+.foryou{color:var(--green);font-weight:700}
+ul.adapt{margin:8px 0 0;padding-left:20px;color:var(--ink)}ul.adapt li{margin:2px 0}
+.gpnote{border-left:6px solid var(--yellow)}
+
 .dayview{display:flex;flex-direction:column;gap:14px}
 body.wide main>section.dayview{display:grid}
 .layoutcard .seg4{grid-template-columns:repeat(4,1fr)}.layoutcard .seg2{grid-template-columns:repeat(2,1fr)}
@@ -1201,7 +1209,7 @@ function xCard(k){const e=EX[k],m=XMETA[k],an=e.anim||k,id='xt-'+k,bid='xb-'+k,a
      <div class="howto-in">
       <div class="demo">${animSvg(an,bid,true)}<div class="cap" aria-live="off">Watch the rhythm</div>
        <div class="row"><button type="button" class="btn" data-act="demo-play" data-id="${bid}">${a&&a.paused||(!a&&RM)?'▶ Play':'❚❚ Pause'}</button><button type="button" class="btn" data-act="demo-slow" data-id="${bid}">${a&&a.speed!==1?'Normal speed':'Slow motion'}</button></div></div>
-      <h4>1 · Set it up</h4><ol class="steps">${e.setup.map(s=>`<li>${s}</li>`).join('')}</ol>
+      <h4>1 · Set it up</h4><ol class="steps">${e.setup.map(s=>`<li>${personalKg(s,e)}</li>`).join('')}</ol>
       <h4>2 · Do it</h4><ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
       <div class="check good"><b>✓ Doing it right if:</b> ${e.right}</div>
       <div class="check bad"><b>✗ Common mistake:</b> ${e.wrong}</div>
@@ -1237,19 +1245,58 @@ const ALT={row:['cablerow','dbrow','latpull','rower'],cablerow:['row','dbrow','l
  chest:['pecfly','shoulder','pushdown'],pecfly:['chest','shoulder','pushdown'],shoulder:['latraise','chest','pecfly'],latraise:['shoulder','pecfly'],pushdown:['shoulder','chest'],curl:['latpull','cablerow','dbrow'],
  legpress:['squat','legext','abduct'],squat:['legpress','legext'],legext:['legpress','squat','abduct'],legcurl:['abduct','squat','legpress'],abduct:['legcurl','legext','squat'],crunch:[]};
 const altsFor=ex=>CARDIO.includes(ex)?CARDIO.filter(x=>x!==ex):(ALT[ex]||[]);
+/* ---------- 4.1: plan tailored to age, sex and anything to know ---------- */
+const AGES=[['18-29','18–29'],['30-39','30–39'],['40-49','40–49'],['50-64','50–64'],['65+','65+']];
+const SEXES=[['f','Female'],['m','Male'],['x','Prefer not to say']];
+const CARE=[['knees','Bad knees','Swaps squats, leg extensions and the stair climber for gentler moves'],['back','Bad back','Swaps squats, dumbbell rows, the rowing machine and crunches'],
+ ['shoulders','Shoulder problems','Swaps shoulder press, lateral raises, assisted pull-ups and chest fly'],['preg','Pregnant or recently had a baby','Lighter weights, more reps and rest, no crunches'],
+ ['health','A health condition','Extra rest, and a reminder to check with your GP first']];
+const older=pr=>pr&&(pr.age==='50-64'||pr.age==='65+');
+function avoidSet(pr){const a=new Set(),c=(pr&&pr.care)||[];
+  if(c.includes('knees'))['squat','legext','stair'].forEach(x=>a.add(x));
+  if(c.includes('back'))['squat','dbrow','rower','crunch'].forEach(x=>a.add(x));
+  if(c.includes('shoulders'))['shoulder','latraise','assist','pecfly'].forEach(x=>a.add(x));
+  if(c.includes('preg'))['crunch','stair'].forEach(x=>a.add(x));
+  if(pr&&pr.age==='65+')['squat','stair','rower'].forEach(x=>a.add(x));
+  if(pr&&pr.age==='50-64')a.add('stair');
+  return a}
+function repsFor(pr,ex){const g=GOALS[pr.goal]||GOALS.lose,c=pr.care||[];
+  let r=(EX[ex]&&EX[ex].reps)||(pr.goal==='strength'&&pr.level==='new'?8:g.reps);
+  if(older(pr))r=Math.max(r,8);if(pr.age==='65+')r=Math.max(r,10);
+  if(c.includes('preg'))r=Math.max(r,12);if(c.includes('health'))r=Math.max(r,10);
+  return r}
+function restFor(pr){const g=GOALS[(pr||{}).goal]||GOALS.lose,c=(pr&&pr.care)||[];let x=0;
+  if(pr&&pr.age==='50-64')x=15;if(pr&&pr.age==='65+')x=30;if(c.includes('preg')||c.includes('health'))x=Math.max(x,15);return g.rest+x}
+const LEGEX=new Set(['legpress','legcurl','legext','abduct','squat','rdl','bulgarian']);
+function kgFactor(e){const pr=S.profile||{},c=pr.care||[];const legs=[...LEGEX].some(k=>EX[k]===e);let f=1;
+  if(pr.sex==='f')f*=legs?0.8:0.6;if(pr.age==='50-64')f*=0.85;if(pr.age==='65+')f*=0.7;if(c.includes('preg'))f*=0.8;return f}
+function personalKg(line,e){const f=kgFactor(e);if(f>0.97)return line;
+  return line.replace(/(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*kg/,(m,a,b)=>{const r=v=>Math.max(2.5,Math.round(v*f/2.5)*2.5);return `${m}</b> <span class="foryou">· for you: about <b>${r(+a)}–${r(+b)} kg</b></span><b>`})}
+function adaptNotes(pr){const n=[],c=(pr&&pr.care)||[];if(!pr)return n;
+  if(pr.age==='50-64')n.push('A little more rest between sets, and a gentler start');
+  if(pr.age==='65+')n.push('More rest, more reps with lighter weights, and gentler machines');
+  if(pr.sex==='f')n.push('Starting weights suggested for you');
+  CARE.forEach(([k,l])=>{if(c.includes(k))n.push(l+': plan adjusted')});
+  return n}
+const gpNeeded=pr=>pr&&(pr.age==='65+'||((pr.care||[]).some(x=>x==='preg'||x==='health')));
+function gpCard(){const pr=S.profile;if(!gpNeeded(pr)||S.gpSeen)return '';const preg=(pr.care||[]).includes('preg');
+  return `<div class="card gpnote"><div class="row" style="justify-content:space-between;align-items:baseline"><h2>Before you start</h2><button type="button" class="linkbtn" data-act="gpok">Got it</button></div>
+   <p>${preg?'Please check with your <b>midwife or GP</b> before starting a new exercise plan while pregnant or after having a baby.':'If you have a health condition or haven\'t exercised in a long time, please check with your <b>GP</b> before starting.'} Stop and get advice if you feel chest pain, dizziness, or pain${preg?', bleeding or fluid loss':''}.</p>
+   <p class="hint">GymStart is a guide, not medical advice. Your plan has already been made gentler for you.</p></div>`}
 const effSets=pr=>pr.sets||(pr.level==='new'?2:3);
 function buildPlan(pr){
   const g=GOALS[pr.goal]||GOALS.lose, n=pr.days||3, lvl=pr.level||'new';
   const baseSets=effSets(pr), sw=S.swap||{}, so=S.setsOv||{};
-  const reps=pr.goal==='strength'&&lvl==='new'?8:g.reps;
+  const avoid=avoidSet(pr);
   const split=SPLITS[pr.goal==='muscle'||pr.goal==='strength'?'lift':'gen'][n];
   const plan={};
   DAYS.forEach(d=>{plan[d]=d==='sun'?{rest:true,name:'Rest day'}:g.off==='walk'?{walk:true,name:d==='sat'?'Longer walk':'Walk day',target:d==='sat'?g.walk+10:g.walk}:{rest:true,name:'Rest day'}});
   const gdays=(pr.gymDays&&pr.gymDays.length===n)?pr.gymDays:GYMDAYS[n];
   gdays.forEach((d,i)=>{const [name,lifts]=SESS[split[i]];const items=[],used=new Set();
     const add=(ex,mins)=>{let v=sw[ex],o;if(v==='skip')return;if(v&&EX[v])o=ex;else v=ex;
+      if(!o&&avoid.has(v)){const alt=altsFor(v).find(x=>!avoid.has(x)&&!used.has(x)&&!sw[x]);if(!alt)return;o=v;v=alt}
       if(used.has(v))return;used.add(v);
-      const it=CARDIO.includes(v)?{ex:v,mins:mins||5}:{ex:v,sets:so[v]||baseSets,reps};if(o)it.orig=o;items.push(it)};
+      const it=CARDIO.includes(v)?{ex:v,mins:mins||5}:{ex:v,sets:so[v]||baseSets,reps:repsFor(pr,v)};if(o)it.orig=o;items.push(it)};
     if(g.pre)add(PRE[i],g.pre);
     lifts.slice(0,g.lifts).forEach(ex=>add(ex));
     if(g.post)add(POST[i],g.post);
@@ -1311,7 +1358,7 @@ function applySwap(i,orig,v){S.swap=S.swap||{};if(v==='__orig')delete S.swap[ori
       if(ni){s.planItems[i]=JSON.parse(JSON.stringify(ni));s.items[i]={done:false,sets:ni.sets?Array(ni.sets).fill(false):null,kg:''}}
       else{s.planItems.splice(i,1);s.items.splice(i,1)}}}
   save();toast(msg);render()}
-const restSecs=()=>(GOALS[(S.profile||{}).goal]||GOALS.lose).rest;
+const restSecs=()=>restFor(S.profile);
 
 let PLAN={};
 
@@ -1350,7 +1397,7 @@ function addSheet(){
   host.querySelector('button').focus()}
 function addToday(ex){
   const s=sess(selDate,selDay),g=GOALS[S.profile.goal]||GOALS.lose;
-  const reps=EX[ex].reps||(S.profile.goal==='strength'&&S.profile.level==='new'?8:g.reps);
+  const reps=repsFor(S.profile,ex);
   const it=CARDIO.includes(ex)||EX[ex].mins?{ex,mins:EX[ex].mins||10,added:true}:{ex,sets:effSets(S.profile),reps,added:true};
   // Put it where it belongs in the day: warm-up, big lifts, smaller muscles, core, finisher, cool-down.
   const stg=(x,j)=>j===0&&CARDIO.includes(x.ex)&&!x.added?0:(STAGE[x.ex]??2),me=STAGE[ex]??2;
@@ -1500,7 +1547,7 @@ const WTEMPL={
  core:['Core','green',[['bike',5],'deadBug','birdDog','sidePlank','crunch',['stretch',5]]]};
 function witem(ex,mins){const g=GOALS[S.profile.goal]||GOALS.lose;
   if(mins!=null||CARDIO.includes(ex)||EX[ex].mins)return {ex,mins:mins??(EX[ex].mins||10)};
-  return {ex,sets:effSets(S.profile),reps:EX[ex].reps||(S.profile.goal==='strength'&&S.profile.level==='new'?8:g.reps)}}
+  return {ex,sets:effSets(S.profile),reps:repsFor(S.profile,ex)}}
 function wById(cid){if(!cid)return null;if(cid.startsWith('plan:')){const p=PLAN[cid.slice(5)];return p&&p.gym?{name:p.name,col:p.col,items:p.items}:null}return (S.workouts||[]).find(w=>w.id===cid)||null}
 /* The workout for a date: a one-off swap, then a weekly swap, then the plan. */
 function dayPlan(date,day){const c=(S.wswap||{})[date+'|'+day]||(S.wday||{})[day];
@@ -1922,6 +1969,7 @@ function gymView(p0){
   const cards=p.items.map((it,i)=>exCard(it,s.items[i],i,p)).join('');
   return `<section class="dayview" style="--day:${col(p.col)}">
    ${S.seenBasics?'':`<button type="button" class="newbie" data-act="gobasics"><b>New to the gym?</b><span>Read the 3-minute basics first: what reps and sets mean, how heavy to go, what to do on day one.</span><span class="go" aria-hidden="true">→</span></button>`}
+   ${gpCard()}
    ${fwCard()}
    <div class="card ${s.start&&!s.end?'live':''}" style="gap:8px">
      ${s.end?'':s.start?`<p class="inprog"><span class="dot"></span>Workout in progress · <b class="num" data-elapsed="${s.start}">0:00</b></p>`:`<button class="btn primary big" data-act="startwk" type="button">▶ Start workout</button>`}
@@ -2007,7 +2055,7 @@ function exCard(it,st,i,p){
     <details class="howto"><summary><span>Show me how, step by step</span><span class="chev" aria-hidden="true">+</span></summary>
      <div class="howto-in">
       ${demoBlock(it,i,st)}
-      <h4>1 · Set it up</h4><ol class="steps">${e.setup.map(s=>`<li>${s}</li>`).join('')}</ol>
+      <h4>1 · Set it up</h4><ol class="steps">${e.setup.map(s=>`<li>${personalKg(s,e)}</li>`).join('')}</ol>
       <h4>2 · Do it</h4><ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
       ${it.mins?'':'<p class="breathe">Breathe <b>out</b> when you push or pull. Breathe <b>in</b> on the way back. Never hold your breath.</p>'}
       <div class="check good"><b>✓ Doing it right if:</b> ${e.right}</div>
@@ -2093,7 +2141,7 @@ function restView(){
 function vWeek(){
   const g=GOALS[S.profile.goal];
   return `<header class="meta"><span class="eyebrow">Your plan</span><h1>The week</h1></header>
-  <div class="card"><div style="min-width:0"><span class="eyebrow">Goal</span><h2>${g.name}</h2><p class="muted">${S.profile.days} gym days · ${LEVELS[S.profile.level].name} · ${g.gets}</p></div>
+  <div class="card"><div style="min-width:0"><span class="eyebrow">Goal</span><h2>${g.name}</h2><p class="muted">${S.profile.days} gym days · ${LEVELS[S.profile.level].name} · ${g.gets}</p>${adaptNotes(S.profile).length?`<ul class="adapt">${adaptNotes(S.profile).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>
    <button type="button" class="btn ghost" data-act="editplan">Change my goal or days</button></div>
   <p class="muted">Can't make a day this week? Open it in Today and tap <b>Move this workout</b>. Missed one? Open any free day and tap <b>Train today instead</b>. To change your usual days for good, tap <b>Change my goal or days</b>.</p>
   <div class="weekgrid">${DAYS.map(d=>{const p=dayPlan(dateOfDay(d),d);return `<button type="button" class="wk" style="--day:${p.gym?col(p.col):'var(--line)'};text-align:left;font:inherit;color:inherit;cursor:pointer" data-act="gotoday" data-day="${d}"><span class="eyebrow">${d}</span><h3>${p.name}</h3>${p.movedFrom?`<small class="muted">↔ moved from ${DAYNAME[p.movedFrom]} this week</small>`:p.movedTo?`<small class="muted">↔ workout moved to ${DAYNAME[p.movedTo]}</small>`:''}${p.gym?`<ul>${p.items.map(it=>`<li>${EX[it.ex].name}${it.mins?' '+it.mins+' min':' '+it.sets+'×'+it.reps}</li>`).join('')}</ul>`:p.walk?`<span class="muted">${p.target}+ min walking</span>`:'<span class="muted">Rest, or a gentle walk</span>'}</button>`}).join('')}</div>
@@ -2286,7 +2334,14 @@ function vSetup(){
    <p class="hint" ${gd.length===D.days?'':'style="color:var(--red);font-weight:700"'}>${gd.length===D.days?'Good. Try to leave a rest day between workouts when you can.':gd.length<D.days?`Pick ${D.days-gd.length} more (${D.days} in total).`:`That's ${gd.length}. Untick ${gd.length-D.days} to get to ${D.days}.`}</p></section>`:''}
   <section class="q"><h2><span class="qn">4</span>How much gym experience do you have?</h2><div class="opts">${Object.entries(LEVELS).map(([k,l])=>opt('level',k,l.name,l.blurb)).join('')}</div></section>
   <section class="q"><h2><span class="qn">5</span>How many sets on each machine?</h2><div class="opts">${opt('sets',2,'2 sets','Gentle start. Good for your first two weeks.')}${opt('sets',3,'3 sets','Standard. A bit more strength and muscle, about 10 minutes longer.','<small>Best once you know the machines</small>')}</div></section>
-  <section class="q"><h2><span class="qn">6</span>Your weight <span class="muted" style="font-size:.9rem">(optional)</span></h2>
+  <section class="q"><h2><span class="qn">6</span>About you <span class="muted" style="font-size:.9rem">(optional)</span></h2>
+   <h3 class="qsub">Age</h3><div class="opts agegrid">${AGES.map(([k,t])=>opt('age',k,t,'')).join('')}</div>
+   <h3 class="qsub">Sex</h3><div class="opts sexgrid">${SEXES.map(([k,t])=>opt('sex',k,t,'')).join('')}</div>
+   <p class="hint">Used to suggest gentler starting weights and more rest where it helps. Your answers stay on your phone.</p></section>
+  <section class="q"><h2><span class="qn">7</span>Anything we should know? <span class="muted" style="font-size:.9rem">(optional, tick any)</span></h2>
+   <div class="opts">${CARE.map(([k,t,b])=>{const on=(D.care||[]).includes(k);return `<button type="button" class="opt check ${on?'on':''}" data-act="care" data-v="${k}" aria-pressed="${on}"><b>${on?'☑':'☐'} ${t}</b><span>${b}</span></button>`}).join('')}</div>
+   <p class="hint">The plan swaps exercises that can make these worse. GymStart is a guide, not medical advice.</p></section>
+  <section class="q"><h2><span class="qn">8</span>Your weight <span class="muted" style="font-size:.9rem">(optional)</span></h2>
    <div class="row"><label class="kg" for="sNow"><span class="muted">Now</span><input id="sNow" inputmode="decimal" value="${D.nowKg||''}" placeholder="kg"></label>
    <label class="kg" for="sTgt"><span class="muted">Goal</span><input id="sTgt" inputmode="decimal" value="${D.targetKg||''}" placeholder="kg"></label></div>
    <p class="hint">Used for the chart in Stats. Leave blank if you don't want to track weight.</p></section>
@@ -2459,11 +2514,12 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='4.0';
+const APP_VER='4.1';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 
 const CHANGES=[
+ ['4.1','22 December 2026',['Your plan can now fit you: optionally tell GymStart your age range, sex and anything to know (bad knees, bad back, shoulder problems, pregnancy, a health condition).','Exercises that could make a problem worse are swapped for gentler ones, rest and reps adjust, and how-to guides suggest a starting weight for you.','Your answers stay on your phone. Change them any time in Week › Change my goal or days.']],
  ['4.0','19 December 2026',['New look: pick Glass, Bold sport or Clean in Save & settings › Look & layout.','Bigger menu with icons. Put it at the bottom, left or right, or let it choose by itself (side menu on tablets, foldables and sideways phones).','Tablets and unfolded foldables use the whole screen: two columns, with your workout beside the start card.','Text size and menu size options, and screen rotation (upright, sideways or auto).']],
  ['3.11','14 December 2026',['First Rep is now called GymStart, with a new icon. Everything else stays the same, and all your workouts are still here.']],
  ['3.10.1','14 December 2026',['Google Play version: smaller and faster, and updated for how Android 15 and 16 draw the screen.']],
@@ -2692,13 +2748,15 @@ app.addEventListener('click',e=>{
   else if(a==='sets2'){S.profile.started=Date.now();save()}
   else if(a==='fcheck'){S.food=S.food||{};const d=today(),arr=S.food[d]||[];arr[i]=!arr[i];S.food[d]=arr;save()}
   else if(a==='pick'){const k=b.dataset.k;D[k]=k==='days'||k==='sets'?+b.dataset.v:b.dataset.v;if(k==='days')D.gymDays=null;keepKg()}
+  else if(a==='care'){keepKg();const v=b.dataset.v,c=(D.care||[]).slice();D.care=c.includes(v)?c.filter(x=>x!==v):c.concat(v)}
+  else if(a==='gpok'){S.gpSeen=true;save()}
   else if(a==='gday'){keepKg();const v=b.dataset.v;let g=(D.gymDays||GYMDAYS[D.days]).slice();g=g.includes(v)?g.filter(x=>x!==v):g.concat(v);D.gymDays=DAYS.filter(x=>g.includes(x))}
   else if(a==='moveout'){moveSheet(selDay,'out');return}
   else if(a==='movein'){moveSheet(selDay,'in');return}
   else if(a==='unmove'){undoMove(selDay);return}
   else if(a==='editplan'){D=Object.assign({},S.profile);tab='setup';window.scrollTo(0,0)}
   else if(a==='build'){keepKg();const gdd=D.days?(D.gymDays||GYMDAYS[D.days]):[];if(!(D.goal&&D.days&&D.level&&gdd.length===D.days))return;
-    const first=!S.profile,old=S.profile||{};if(D.sets&&D.sets!==old.sets)S.setsOv={};if(JSON.stringify(gdd)!==JSON.stringify(old.gymDays||GYMDAYS[old.days]||[])||D.days!==old.days)S.moves={};S.profile={goal:D.goal,days:D.days,level:D.level,gymDays:gdd,sets:D.sets||null,nowKg:D.nowKg||'',targetKg:D.targetKg||'',updated:Date.now(),started:old.started||old.updated||Date.now()};
+    const first=!S.profile,old=S.profile||{};if(JSON.stringify(D.care||[])!==JSON.stringify(old.care||[])||D.age!==old.age)S.gpSeen=false;if(D.sets&&D.sets!==old.sets)S.setsOv={};if(JSON.stringify(gdd)!==JSON.stringify(old.gymDays||GYMDAYS[old.days]||[])||D.days!==old.days)S.moves={};S.profile={goal:D.goal,days:D.days,level:D.level,gymDays:gdd,sets:D.sets||null,nowKg:D.nowKg||'',targetKg:D.targetKg||'',age:D.age||'',sex:D.sex||'',care:D.care||[],updated:Date.now(),started:old.started||old.updated||Date.now()};
     PLAN=buildPlan(S.profile);
     const nk=parseFloat(String(D.nowKg).replace(',','.'));if(first&&nk>30&&nk<300&&!S.weights.some(x=>x.date===today()))S.weights.push({date:today(),kg:Math.round(nk*10)/10});
     save();tab='today';selDay=dayOf(new Date());selDate=today();toast(first?'Your plan is ready':'Plan updated');window.scrollTo(0,0)}

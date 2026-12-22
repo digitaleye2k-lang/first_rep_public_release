@@ -1,13 +1,10 @@
-**GymStart 4.0**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+**GymStart 4.1**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
 
-New in 3.7:
-- Timer sounds: Calm, Normal, Alert, Vibrate only, or your own sound file, with a volume slider
-- Your own workouts (leg day, chest day, arms…) with "Make it better" suggestions
-- Swap any day's workout, once or every week, even on rest days
-- Gym door code, one tap away on the Today screen
-- Music controls for Spotify, YouTube Music and YouTube
-- Gym Games (beta): Dice Duel, Spin the Wheel, Deck of Cards, Gym Bingo, Boss Battle
-- Ads now appear after every 3rd finished workout and when you win a Gym Game (never mid-set)
+New in 4.1:
+- Optional setup questions: age range, sex, and anything we should know (bad knees, bad back, shoulder problems, pregnant or recently had a baby, a health condition)
+- Exercises that could make a problem worse are swapped for gentler ones; rest and reps adjust to suit
+- Step-by-step guides suggest a starting weight for you
+- Your answers stay on your phone
 
 Full history: https://digitaleye2k-lang.github.io/first_rep_public_release/changelog.html
 User guide (PDF): https://digitaleye2k-lang.github.io/first_rep_public_release/First-Rep-Guide.pdf
