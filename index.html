@@ -580,8 +580,42 @@ body.wide main>section.dayview{display:grid}
 :root[data-look="clean"] .dock{border-top:0;background:color-mix(in srgb,var(--surface) 88%,var(--accent,var(--ink)))}
 :root[data-look="clean"] .sheet{border-radius:28px}
 @media (prefers-reduced-motion:reduce){main.enter{animation:none}}
+
+/* ---------- 4.2: moving background glow ---------- */
+.fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+.fx i,.fx b{position:absolute;display:block;border-radius:50%;will-change:transform;opacity:var(--fxo,.55)}
+.fx i{width:var(--s,70vmax);height:var(--s,70vmax);background:radial-gradient(closest-side,var(--c),transparent)}
+.fx .f1{--c:var(--accent,var(--red));left:-20vmax;top:-25vmax;animation:fxA 26s ease-in-out infinite alternate}
+.fx .f2{--c:var(--blue);right:-25vmax;top:20vh;--s:60vmax;animation:fxB 32s ease-in-out infinite alternate}
+.fx .f3{--c:var(--yellow);left:5vw;bottom:-30vmax;--s:55vmax;animation:fxC 38s ease-in-out infinite alternate}
+.fx b{display:none}
+@keyframes fxA{0%{transform:translate(0,0) scale(1)}50%{transform:translate(18vw,10vh) scale(1.15)}100%{transform:translate(6vw,26vh) scale(.92)}}
+@keyframes fxB{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-22vw,-12vh) scale(1.2)}100%{transform:translate(-8vw,18vh) scale(.9)}}
+@keyframes fxC{0%{transform:translate(0,0) scale(.95)}50%{transform:translate(24vw,-16vh) scale(1.1)}100%{transform:translate(-6vw,-30vh) scale(1.05)}}
+@keyframes fxSweep{0%{transform:translateX(-60vw) rotate(-22deg)}55%,100%{transform:translateX(160vw) rotate(-22deg)}}
+@keyframes fxPulse{0%,100%{opacity:.35;transform:scaleX(1)}50%{opacity:.7;transform:scaleX(1.15)}}
+:root[data-look="glass"] .fx{--fxo:.6}
+:root[data-look="glass"] body{background:var(--bg)}
+:root[data-look="clean"] .fx{--fxo:.32}
+:root[data-look="clean"] .fx .f1{--c:color-mix(in srgb,var(--accent,var(--red)) 60%,white)}
+:root[data-look="clean"] .fx .f2{--c:color-mix(in srgb,var(--blue) 55%,white)}
+:root[data-look="clean"] .fx .f3{--c:color-mix(in srgb,var(--green) 50%,white)}
+:root[data-look="sport"] .fx{--fxo:.42}
+:root[data-look="sport"] .fx .f2,:root[data-look="sport"] .fx .f3{--c:var(--accent,var(--red))}
+:root[data-look="sport"] .fx .f2{--s:45vmax;opacity:.3}
+:root[data-look="sport"] .fx .f3{display:none}
+:root[data-look="sport"] .fx b.sweep{display:block;border-radius:0;top:-30vh;left:0;width:22vw;height:160vh;opacity:.10;background:linear-gradient(90deg,transparent,#fff,transparent);animation:fxSweep 9s ease-in-out infinite}
+:root[data-look="sport"] .fx b.floor{display:block;border-radius:50%;left:-10vw;right:-10vw;width:auto;bottom:-14vh;height:28vh;background:radial-gradient(closest-side,var(--accent,var(--red)),transparent);animation:fxPulse 4.5s ease-in-out infinite}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fx{--fxo:.62}:root[data-look="glass"]:not([data-theme="light"]) .card{background:color-mix(in srgb,var(--surface) 50%,transparent)}:root[data-look="sport"]:not([data-theme="light"]) .fx b.sweep{opacity:.06}}
+:root[data-theme="dark"] .fx{--fxo:.62}
+:root[data-theme="dark"][data-look="glass"] .card{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+:root[data-theme="dark"][data-look="sport"] .fx b.sweep{opacity:.06}
+:root[data-fx="off"] .fx{display:none}
+:root[data-fx="still"] .fx *{animation:none!important}
+@media (prefers-reduced-motion: reduce){.fx *{animation:none!important}}
 </style>
 
+<div class="fx" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><b class="sweep"></b><b class="floor"></b></div>
 <main id="app"></main>
 
 <div class="dock">
@@ -1907,7 +1941,7 @@ window.onReward=ok=>{if(ok){toast('🎉 Thanks! No ads for the next 3 days');}el
 /* ---------- 4.0: look, menu position, text size, rotation ---------- */
 const LOOKS=[['glass','Glass','Frosted & glowing'],['sport','Bold sport','Black, red, chunky'],['clean','Clean','Soft & rounded']];
 function applyLayout(){const r=document.documentElement,b=document.body;if(!b)return;
-  r.dataset.look=S.look||'glass';r.dataset.navsize=S.navSize||'normal';if(S.textSize&&S.textSize!=='n')r.dataset.text=S.textSize;else delete r.dataset.text;
+  r.dataset.look=S.look||'glass';r.dataset.fx=S.fx||'move';r.dataset.navsize=S.navSize||'normal';if(S.textSize&&S.textSize!=='n')r.dataset.text=S.textSize;else delete r.dataset.text;
   const w=innerWidth,h=innerHeight,pos=S.navPos||'auto';
   const rail=pos==='left'||pos==='right'||(pos==='auto'&&(w>=720||(w>h&&h<560&&w>=560)));
   b.classList.toggle('rail',rail);b.classList.toggle('rail-right',rail&&pos==='right');
@@ -1918,7 +1952,10 @@ function layoutCard(){const lk=S.look||'glass',pos=S.navPos||'auto',ns=S.navSize
   const seg=(act,cur,opts,cls,label)=>`<div class="seg ${cls||''}" role="group" aria-label="${label}">${opts.map(([k,n])=>`<button type="button" class="${cur===k?'on':''}" data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`;
   return `<div class="card layoutcard"><h2>Look &amp; layout</h2>
    <div class="looks" role="group" aria-label="App look">${LOOKS.map(([k,n,d])=>`<button type="button" class="lookbtn ${lk===k?'on':''}" data-act="look" data-v="${k}" aria-pressed="${lk===k}"><i class="lk-${k}" aria-hidden="true"></i>${n}<small>${d}</small></button>`).join('')}</div>
-   <h3 style="margin-top:6px">Menu position</h3>
+   <h3 style="margin-top:6px">Background glow</h3>
+   ${seg('fx',S.fx||'move',[['move','Moving'],['still','Still'],['off','Off']],'','Background glow')}
+   <p class="hint">Soft coloured light that drifts behind the app. Choose Still or Off to save battery.</p>
+   <h3>Menu position</h3>
    ${seg('navpos',pos,[['auto','Auto'],['bottom','Bottom'],['left','Left'],['right','Right']],'seg4','Menu position')}
    <p class="hint">Auto puts the menu at the bottom on phones, and down the side on tablets, unfolded foldables and when your phone is sideways.</p>
    <h3>Menu size</h3>
@@ -2514,11 +2551,12 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='4.1';
+const APP_VER='4.2';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 
 const CHANGES=[
+ ['4.2','22 December 2026',['New moving background glow: soft coloured light drifts slowly behind the app, styled to match each look (a sweeping light in Bold sport).','Choose Moving, Still or Off in Save & settings › Look & layout. It stays still if your phone is set to reduce motion.']],
  ['4.1','22 December 2026',['Your plan can now fit you: optionally tell GymStart your age range, sex and anything to know (bad knees, bad back, shoulder problems, pregnancy, a health condition).','Exercises that could make a problem worse are swapped for gentler ones, rest and reps adjust, and how-to guides suggest a starting weight for you.','Your answers stay on your phone. Change them any time in Week › Change my goal or days.']],
  ['4.0','19 December 2026',['New look: pick Glass, Bold sport or Clean in Save & settings › Look & layout.','Bigger menu with icons. Put it at the bottom, left or right, or let it choose by itself (side menu on tablets, foldables and sideways phones).','Tablets and unfolded foldables use the whole screen: two columns, with your workout beside the start card.','Text size and menu size options, and screen rotation (upright, sideways or auto).']],
  ['3.11','14 December 2026',['First Rep is now called GymStart, with a new icon. Everything else stays the same, and all your workouts are still here.']],
@@ -2775,6 +2813,7 @@ app.addEventListener('click',e=>{
   else if(a==='look'){S.look=b.dataset.v;save();applyLayout();applyTheme();render();return}
   else if(a==='navpos'){S.navPos=b.dataset.v;save();applyLayout();render();return}
   else if(a==='navsize'){S.navSize=b.dataset.v;save();applyLayout();render();return}
+  else if(a==='fx'){S.fx=b.dataset.v;save();applyLayout();render();return}
   else if(a==='textsize'){S.textSize=b.dataset.v;save();applyLayout();render();return}
   else if(a==='orient'){S.orient=b.dataset.v;save();setOrient(S.orient);render();return}
   else if(a==='notif'){S.notif=b.dataset.v==='1';save();notifSync(true);render();return}

@@ -1,4 +1,7 @@
-**GymStart 4.1**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+**GymStart 4.2**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+
+New in 4.2:
+- Moving background glow behind the app, matched to each look (Moving, Still or Off in settings)
 
 New in 4.1:
 - Optional setup questions: age range, sex, and anything we should know (bad knees, bad back, shoulder problems, pregnant or recently had a baby, a health condition)
