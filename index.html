@@ -611,11 +611,69 @@ body.wide main>section.dayview{display:grid}
 :root[data-theme="dark"][data-look="glass"] .card{background:color-mix(in srgb,var(--surface) 50%,transparent)}
 :root[data-theme="dark"][data-look="sport"] .fx b.sweep{opacity:.06}
 :root[data-fx="off"] .fx{display:none}
-:root[data-fx="still"] .fx *{animation:none!important}
-@media (prefers-reduced-motion: reduce){.fx *{animation:none!important}}
+
+/* ---------- 4.3: search, last time, effects, tap feel ---------- */
+.xsearch{position:relative;margin:4px 0 10px}
+.xsearch input{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;padding:14px 44px 14px 46px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);outline:none}
+.xsearch input:focus{border-color:var(--accent,var(--ink))}
+.xsearch svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--muted);pointer-events:none}
+.xsearch button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font-size:1.3rem;width:36px;height:36px;border-radius:50%;cursor:pointer}
+.xres{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.xres:empty{display:none}
+.xr{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 10px 10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.xr b{display:block}.xr small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.xr .btn{min-height:40px;padding:6px 12px;font-size:.92rem}
+.xr .inwk{font-size:.85rem;color:var(--green);font-weight:700;padding:0 6px}
+.xnone{padding:12px 14px;border-radius:16px;background:var(--sunk);color:var(--muted)}
+.lasttime{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent);font-size:.9rem}
+.lasttime>b{margin-right:2px}
+.lasttime span{padding:3px 9px;border-radius:999px;background:var(--surface);font-weight:700;font-variant-numeric:tabular-nums}
+.fx s{position:absolute;display:block;text-decoration:none;will-change:transform,opacity}
+.fx .au{left:-40vw;width:180vw;height:38vh;border-radius:50%;background:linear-gradient(90deg,transparent,var(--c) 30%,color-mix(in srgb,var(--c) 40%,transparent) 60%,transparent);opacity:calc(var(--fxo,.55)*.9)}
+.fx .au1{--c:var(--accent,var(--red));top:-6vh;animation:fxAu1 22s ease-in-out infinite alternate}
+.fx .au2{--c:var(--green);top:24vh;animation:fxAu2 28s ease-in-out infinite alternate}
+.fx .au3{--c:var(--blue);top:58vh;animation:fxAu1 34s ease-in-out infinite alternate-reverse}
+@keyframes fxAu1{0%{transform:rotate(-14deg) translateX(-8vw) scaleY(.7)}50%{transform:rotate(-6deg) translateX(10vw) scaleY(1.2)}100%{transform:rotate(-18deg) translateX(-4vw) scaleY(.9)}}
+@keyframes fxAu2{0%{transform:rotate(10deg) translateX(8vw) scaleY(1)}50%{transform:rotate(4deg) translateX(-12vw) scaleY(.6)}100%{transform:rotate(14deg) translateX(4vw) scaleY(1.25)}}
+.fx .bb{left:var(--x);bottom:-12vh;width:var(--z);height:var(--z);border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85) 0 7%,color-mix(in srgb,var(--c) 55%,transparent) 34%,color-mix(in srgb,var(--c) 18%,transparent) 62%,transparent 70%);opacity:calc(var(--fxo,.55)*1.7);animation:fxRise var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes fxRise{0%{transform:translate(0,0)}25%{transform:translate(3vw,-30vh)}50%{transform:translate(-2vw,-60vh)}75%{transform:translate(2.5vw,-90vh)}100%{transform:translate(0,-125vh)}}
+.fx .sp{left:var(--x);top:var(--y);width:var(--z);height:var(--z);border-radius:50%;background:var(--c);box-shadow:0 0 calc(var(--z)*2.5) var(--c);opacity:0;animation:fxTw var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes fxTw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:calc(var(--fxo,.55)*2);transform:scale(1)}}
+.fx .base{width:80vmax;height:80vmax;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);opacity:calc(var(--fxo,.55)*.45);left:-20vmax;top:-30vmax}
+.fx .base.b2{left:auto;right:-30vmax;top:auto;bottom:-30vmax}
+.fx .ln{inset:-60%;background:repeating-linear-gradient(90deg,transparent 0 34px,color-mix(in srgb,var(--accent,var(--red)) 22%,transparent) 34px 37px,transparent 37px 40px);opacity:calc(var(--fxo,.55)*.9);animation:fxLn 3.2s linear infinite}
+@keyframes fxLn{from{transform:rotate(-24deg) translateX(0)}to{transform:rotate(-24deg) translateX(-40px)}}
+.fx .ln2{inset:-60%;background:linear-gradient(90deg,transparent 40%,color-mix(in srgb,var(--accent,var(--red)) 35%,transparent) 50%,transparent 60%);opacity:calc(var(--fxo,.55)*.7);animation:fxLn2 6s ease-in-out infinite}
+@keyframes fxLn2{0%{transform:rotate(-24deg) translateX(-60%)}100%{transform:rotate(-24deg) translateX(60%)}}
+:root[data-fx="still"] .fx *{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){.fx *{animation-play-state:paused!important}}
+.fxgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.fxbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;border:2px solid var(--line);background:var(--sunk);color:var(--ink);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.fxbtn.on{border-color:var(--accent,var(--ink));box-shadow:0 0 0 2px var(--accent,var(--ink)) inset}
+.fxbtn i{display:block;width:100%;height:40px;border-radius:10px;background:var(--bg)}
+.fxbtn .pv-glow{background:radial-gradient(circle at 25% 30%,var(--accent,var(--red)),transparent 55%),radial-gradient(circle at 80% 70%,var(--blue),transparent 55%),var(--bg)}
+.fxbtn .pv-aurora{background:linear-gradient(170deg,transparent 20%,color-mix(in srgb,var(--green) 70%,transparent) 40%,transparent 55%),linear-gradient(190deg,transparent 45%,color-mix(in srgb,var(--accent,var(--red)) 60%,transparent) 62%,transparent 80%),var(--bg)}
+.fxbtn .pv-bubbles{background:radial-gradient(circle at 25% 70%,var(--blue) 0 5px,transparent 6px),radial-gradient(circle at 55% 40%,var(--accent,var(--red)) 0 7px,transparent 8px),radial-gradient(circle at 80% 75%,var(--blue) 0 4px,transparent 5px),radial-gradient(circle at 40% 20%,var(--accent,var(--red)) 0 3px,transparent 4px),var(--bg)}
+.fxbtn .pv-sparkle{background:radial-gradient(circle at 20% 30%,var(--yellow) 0 2px,transparent 4px),radial-gradient(circle at 70% 20%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 50% 70%,var(--accent,var(--red)) 0 2px,transparent 4px),radial-gradient(circle at 85% 65%,var(--yellow) 0 1.5px,transparent 3px),var(--bg)}
+.fxbtn .pv-energy{background:repeating-linear-gradient(115deg,transparent 0 7px,color-mix(in srgb,var(--accent,var(--red)) 45%,transparent) 7px 9px),var(--bg)}
+@media (max-width:380px){.fxgrid{grid-template-columns:repeat(3,1fr)}}
+#ripples{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+#ripples .rw{position:fixed;overflow:hidden;pointer-events:none}
+#ripples .rd{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:currentColor;opacity:.28;animation:rip .55s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+:root[data-look="glass"] #ripples .rd{background:radial-gradient(closest-side,currentColor,transparent);opacity:.45}
+:root[data-look="glass"] #ripples .rw{box-shadow:0 0 0 1px color-mix(in srgb,currentColor 25%,transparent) inset}
+:root[data-look="sport"] #ripples .rd{background:transparent;border:3px solid var(--accent,var(--red));opacity:.9;animation-duration:.42s}
+:root[data-look="sport"] #ripples .rw::after{content:"";position:absolute;inset:0;background:var(--accent,var(--red));opacity:0;animation:ripflash .28s ease-out}
+@keyframes ripflash{0%{opacity:.22}100%{opacity:0}}
+:root[data-look="clean"] #ripples .rd{opacity:.16;animation-duration:.7s}
+:root[data-look="glass"] button:active,:root[data-look="glass"] summary:active{transform:scale(.96);filter:brightness(1.08)}
+:root[data-look="sport"] button:active,:root[data-look="sport"] summary:active{transform:translateY(2px) scale(.97)}
+:root[data-look="clean"] button:active,:root[data-look="clean"] summary:active{transform:scale(.975)}
+@media (prefers-reduced-motion: reduce){#ripples{display:none}}
 </style>
 
-<div class="fx" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><b class="sweep"></b><b class="floor"></b></div>
+<div class="fx" id="fx" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><b class="sweep"></b><b class="floor"></b></div><div id="ripples" aria-hidden="true"></div>
 <main id="app"></main>
 
 <div class="dock">
@@ -1227,18 +1285,34 @@ const XSRC={
  e23:['Edwards et al. 2023, exercise and blood pressure (BJSM)','https://pubmed.ncbi.nlm.nih.gov/?term=Edwards+2023+exercise+training+resting+blood+pressure+network+meta-analysis']
 };
 const SCIL=['','Some evidence','Good evidence','Strong evidence'];
-let xCat='all',xOpen=null;
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let xCat='all',xOpen=null,xQ='';
+const MCAT={legpress:'legs',legcurl:'legs',legext:'legs',abduct:'legs',squat:'legs',chest:'push',shoulder:'push',pecfly:'push',pushdown:'push',latraise:'push',
+ latpull:'pull',row:'pull',assist:'pull',cablerow:'pull',dbrow:'pull',curl:'pull',crunch:'core',treadmill:'cardio',bike:'cardio',cross:'cardio',rower:'cardio',stair:'cardio',stretch:'cool'};
+const CATWORDS={legs:'legs leg thighs quads hamstrings glutes bum butt hips calves lower body',push:'chest pecs shoulders delts triceps arms push upper body',pull:'back lats biceps arms pull posture upper body',
+ core:'abs core stomach belly six pack obliques plank',cardio:'cardio fat burn heart fitness finisher conditioning',warm:'warm up warmup mobility',cool:'stretch stretching cool down flexibility mobility'};
+function xSearch(q){q=q.toLowerCase().trim();if(!q)return [];const words=q.split(/\s+/);
+  return Object.keys(EX).map(k=>{const e=EX[k],cat=(XMETA[k]&&XMETA[k].cat)||MCAT[k]||'',nm=e.name.toLowerCase(),hay=(nm+' '+(e.works||'')+' '+(CATWORDS[cat]||'')+' '+(e.q||'')).toLowerCase();
+    if(!words.every(w=>hay.includes(w)))return null;let sc=nm.startsWith(q)?0:nm.includes(q)?1:words.every(w=>nm.includes(w))?2:3;return [sc,k]}).filter(Boolean).sort((a,b)=>a[0]-b[0]||EX[a[1]].name.localeCompare(EX[b[1]].name)).map(x=>x[1])}
+function inWorkout(d,k){if(!d)return false;const l=S.log[d.date+'|'+d.day],items=(l&&l.planItems)||(dayPlan(d.date,d.day).items||[]);return items.some(x=>x&&x.ex===k)}
+function xResults(){if(!xQ.trim())return '';const ks=xSearch(xQ),day=xAddDay();
+  if(!ks.length)return `<div class="xnone">No exercises match "${esc(xQ)}". Try a muscle like <b>legs</b>, <b>chest</b>, <b>back</b> or <b>abs</b>.</div>`;
+  return ks.slice(0,30).map(k=>{const e=EX[k],w=(e.works||'').split('.')[0];
+    return `<div class="xr"><div><b>${e.name}</b><small>${w}</small></div>
+     <button type="button" class="btn ghost" data-act="xhow" data-k="${k}">${xOpen===k&&!XMETA[k]?'Hide':'How to'}</button>
+     ${day?(inWorkout(day,k)?`<span class="inwk">✓ In ${day.label==='today'?'today':day.label}</span>`:`<button type="button" class="btn primary" data-act="xadd" data-k="${k}" aria-label="Add ${e.name} to ${day.label}'s workout">+ Add</button>`):''}</div>
+     ${xOpen===k&&!XMETA[k]?xCard(k):''}`}).join('')}
 function xOrder(){return Object.keys(XMETA).sort((a,b)=>(STAGE[a]-STAGE[b])||(XCATS.findIndex(c=>c[0]===XMETA[a].cat)-XCATS.findIndex(c=>c[0]===XMETA[b].cat)))}
 function xStageChip(k){const i=STAGE[k],s=STAGES[i];return `<span class="xstage" style="--sc:${s[2]}"><b>${i+1}</b>${s[1]}</span>`}
-function xCard(k){const e=EX[k],m=XMETA[k],an=e.anim||k,id='xt-'+k,bid='xb-'+k,a=AS.get(bid);
+function xCard(k){const e=EX[k],m=XMETA[k]||{by:'',dose:'',sci:null},an=e.anim||k,id='xt-'+k,bid='xb-'+k,a=AS.get(bid);
   const yt='https://www.youtube.com/results?search_query='+encodeURIComponent(e.q+' #shorts');
   const day=xAddDay();
   return `<article class="ex xcard" id="x-${k}">
    <div class="ex-top"><button type="button" class="pic" data-act="thumb" data-id="${id}" aria-label="Play or pause animation">${animSvg(an,id)}</button>
-    <div class="ex-title">${xStageChip(k)}<h3>${e.name}</h3><span class="rx">${m.dose}</span><span class="xby">${m.by}</span></div></div>
+    <div class="ex-title">${STAGE[k]!=null?xStageChip(k):''}<h3>${e.name}</h3><span class="rx">${m.dose}</span><span class="xby">${m.by}</span></div></div>
    <div class="ex-body">
     <div class="plain"><p><b>Works:</b> ${e.works}</p><p class="think">Think of it as: ${e.like}</p></div>
-    <div class="xsci l${m.sci[0]}"><b>Science check · ${SCIL[m.sci[0]]}</b><span>${m.sci[1]}</span>${m.sci[2]?`<a href="${XSRC[m.sci[2]][1]}" target="_blank" rel="noopener">${XSRC[m.sci[2]][0]}</a>`:''}</div>
+    ${m.sci?`<div class="xsci l${m.sci[0]}"><b>Science check · ${SCIL[m.sci[0]]}</b><span>${m.sci[1]}</span>${m.sci[2]?`<a href="${XSRC[m.sci[2]][1]}" target="_blank" rel="noopener">${XSRC[m.sci[2]][0]}</a>`:''}</div>`:''}
     <details class="howto" ${xOpen===k?'open':''}><summary><span>Show me how, step by step</span><span class="chev" aria-hidden="true">+</span></summary>
      <div class="howto-in">
       <div class="demo">${animSvg(an,bid,true)}<div class="cap" aria-live="off">Watch the rhythm</div>
@@ -1249,7 +1323,7 @@ function xCard(k){const e=EX[k],m=XMETA[k],an=e.anim||k,id='xt-'+k,bid='xb-'+k,a
       <div class="check bad"><b>✗ Common mistake:</b> ${e.wrong}</div>
      </div></details>
     <a class="vid" href="${yt}" target="_blank" rel="noopener">▶ Watch it on YouTube Shorts</a>
-    ${day?`<button type="button" class="btn" data-act="xadd" data-k="${k}">+ Add to ${day.label==='today'||day.label==='tomorrow'?day.label+'\'s':day.label+'\'s'} workout</button><p class="hint" style="margin-top:-4px">It goes in the right place: ${STAGES[STAGE[k]][1].toLowerCase()}.</p>`:''}
+    ${day?`<button type="button" class="btn" data-act="xadd" data-k="${k}">+ Add to ${day.label==='today'||day.label==='tomorrow'?day.label+'\'s':day.label+'\'s'} workout</button>${STAGE[k]!=null?`<p class="hint" style="margin-top:-4px">It goes in the right place: ${STAGES[STAGE[k]][1].toLowerCase()}.</p>`:''}`:''}
    </div></article>`}
 function xAddDay(){if(!S.profile)return null;
   if(PLAN[selDay]&&PLAN[selDay].gym)return {day:selDay,date:selDate,label:selDate===today()?'today':DAYNAME[selDay]};
@@ -1262,6 +1336,9 @@ function vExplore(){
   const nm=k=>EX[k]?EX[k].name:k;
   const byStage=STAGES.map((_,i)=>Object.keys(STAGE).filter(k=>STAGE[k]===i&&EX[k]));
   return `<header class="meta"><span class="eyebrow">As seen on YouTube Shorts</span><h1>Popular moves</h1></header>
+  <div class="xsearch" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+   <input id="xq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search: squat, chest, abs…" value="${esc(xQ)}" aria-label="Search exercises">${xQ?'<button type="button" data-act="xclear" aria-label="Clear search">×</button>':''}</div>
+  <div class="xres" id="xres" aria-live="polite">${xResults()}</div>
   <p>Popular moves from well-known fitness creators, each with a science check, an animation and how to do it.</p>
   <div class="card"><h2>Your gym day, in the best order</h2><p class="muted">Do your hardest, most important work while you're fresh. Here's the order the research supports.</p>
    <ol class="xorder">${STAGES.map((s,i)=>`<li style="--sc:${s[2]}"><span class="xn">${i+1}</span><div><span class="eyebrow">${s[0]} of your gym day</span><h3>${s[1]}</h3><p>${stageWhy(i)}</p>
@@ -1941,7 +2018,7 @@ window.onReward=ok=>{if(ok){toast('🎉 Thanks! No ads for the next 3 days');}el
 /* ---------- 4.0: look, menu position, text size, rotation ---------- */
 const LOOKS=[['glass','Glass','Frosted & glowing'],['sport','Bold sport','Black, red, chunky'],['clean','Clean','Soft & rounded']];
 function applyLayout(){const r=document.documentElement,b=document.body;if(!b)return;
-  r.dataset.look=S.look||'glass';r.dataset.fx=S.fx||'move';r.dataset.navsize=S.navSize||'normal';if(S.textSize&&S.textSize!=='n')r.dataset.text=S.textSize;else delete r.dataset.text;
+  r.dataset.look=S.look||'glass';r.dataset.fx=S.fx||'move';buildFx();r.dataset.navsize=S.navSize||'normal';if(S.textSize&&S.textSize!=='n')r.dataset.text=S.textSize;else delete r.dataset.text;
   const w=innerWidth,h=innerHeight,pos=S.navPos||'auto';
   const rail=pos==='left'||pos==='right'||(pos==='auto'&&(w>=720||(w>h&&h<560&&w>=560)));
   b.classList.toggle('rail',rail);b.classList.toggle('rail-right',rail&&pos==='right');
@@ -1952,9 +2029,15 @@ function layoutCard(){const lk=S.look||'glass',pos=S.navPos||'auto',ns=S.navSize
   const seg=(act,cur,opts,cls,label)=>`<div class="seg ${cls||''}" role="group" aria-label="${label}">${opts.map(([k,n])=>`<button type="button" class="${cur===k?'on':''}" data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`;
   return `<div class="card layoutcard"><h2>Look &amp; layout</h2>
    <div class="looks" role="group" aria-label="App look">${LOOKS.map(([k,n,d])=>`<button type="button" class="lookbtn ${lk===k?'on':''}" data-act="look" data-v="${k}" aria-pressed="${lk===k}"><i class="lk-${k}" aria-hidden="true"></i>${n}<small>${d}</small></button>`).join('')}</div>
-   <h3 style="margin-top:6px">Background glow</h3>
-   ${seg('fx',S.fx||'move',[['move','Moving'],['still','Still'],['off','Off']],'','Background glow')}
-   <p class="hint">Soft coloured light that drifts behind the app. Choose Still or Off to save battery.</p>
+   <h3 style="margin-top:6px">Background effect</h3>
+   <div class="fxgrid" role="group" aria-label="Background effect">${FXS.map(([k,n])=>`<button type="button" class="fxbtn ${(S.fxStyle||'glow')===k?'on':''}" data-act="fxs" data-v="${k}" aria-pressed="${(S.fxStyle||'glow')===k}"><i class="pv-${k}" aria-hidden="true"></i>${n}</button>`).join('')}</div>
+   ${seg('fx',S.fx||'move',[['move','Moving'],['still','Still'],['off','Off']],'','Background motion')}
+   <p class="hint">Effects drift gently behind the app in your theme's colours. Choose Still or Off to save battery.</p>
+   <h3>Tap sounds</h3>
+   ${seg('tapsnd',S.tapSnd||'auto',TAPS,'seg4','Tap sounds')}
+   <p class="hint">A quiet click when you press a button. Match look: glassy chime for Glass, soft thud for Bold sport, wooden tap for Clean.</p>
+   <h3>Vibrate on tap</h3>
+   ${seg('hap',S.hap===false?'off':'on',[['on','On'],['off','Off']],'seg2','Vibrate on tap')}
    <h3>Menu position</h3>
    ${seg('navpos',pos,[['auto','Auto'],['bottom','Bottom'],['left','Left'],['right','Right']],'seg4','Menu position')}
    <p class="hint">Auto puts the menu at the bottom on phones, and down the side on tablets, unfolded foldables and when your phone is sideways.</p>
@@ -1963,6 +2046,37 @@ function layoutCard(){const lk=S.look||'glass',pos=S.navPos||'auto',ns=S.navSize
    <h3>Text size</h3>
    ${seg('textsize',ts,[['n','Normal'],['l','Large'],['xl','Extra large']],'','Text size')}
    ${A&&A.setOrientation?`<h3>Screen rotation</h3>${seg('orient',or,[['auto','Auto'],['portrait','Upright'],['landscape','Sideways']],'','Screen rotation')}<p class="hint">Tablets and unfolded foldables always turn freely.</p>`:''}</div>`}
+
+/* ---------- 4.3: background effects and tap feel ---------- */
+const FXS=[['glow','Glow'],['aurora','Aurora'],['bubbles','Bubbles'],['sparkle','Sparkle'],['energy','Energy']];
+let FXBUILT='';
+function buildFx(){const el=document.getElementById('fx');if(!el)return;const st=S.fxStyle||'glow';if(FXBUILT===st)return;FXBUILT=st;
+  const R=(a,b)=>a+Math.random()*(b-a),cols=['var(--accent,var(--red))','var(--blue)','var(--yellow)','var(--green)'];let h='';
+  if(st==='glow')h='<i class="f1"></i><i class="f2"></i><i class="f3"></i><b class="sweep"></b><b class="floor"></b>';
+  else if(st==='aurora')h='<s class="au au1"></s><s class="au au2"></s><s class="au au3"></s>';
+  else if(st==='bubbles'){for(let n=0;n<16;n++){const d=R(14,28);h+=`<s class="bb" style="--x:${R(0,96).toFixed(1)}vw;--z:${R(14,58).toFixed(0)}px;--d:${d.toFixed(1)}s;--dl:-${R(0,d).toFixed(1)}s;--c:${cols[n%2]}"></s>`}}
+  else if(st==='sparkle'){h='<s class="base" style="--c:var(--accent,var(--red))"></s><s class="base b2" style="--c:var(--blue)"></s>';
+    for(let n=0;n<44;n++){const d=R(2.5,6);h+=`<s class="sp" style="--x:${R(2,98).toFixed(1)}vw;--y:${R(2,98).toFixed(1)}vh;--z:${R(2.5,6.5).toFixed(1)}px;--d:${d.toFixed(1)}s;--dl:-${R(0,d).toFixed(1)}s;--c:${n%3===0?'#fff':cols[n%4===1?2:0]}"></s>`}}
+  else if(st==='energy')h='<s class="base" style="--c:var(--accent,var(--red))"></s><s class="ln"></s><s class="ln2"></s>';
+  el.innerHTML=h}
+const TAPS=[['auto','Match look'],['soft','Soft'],['wood','Wood'],['off','Off']];
+function tapKind(){const t=S.tapSnd||'auto';if(t!=='auto')return t;const lk=S.look||'glass';return lk==='sport'?'thud':lk==='clean'?'wood':'glass'}
+function tapSound(confirm){const k=tapKind();if(k==='off')return;unlock();if(!AC)return;const t0=AC.currentTime;
+  const note=(f,f2,at,dur,v,type)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0+at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+at+dur);
+    g.gain.setValueAtTime(0.0001,t0+at);g.gain.exponentialRampToValueAtTime(v,t0+at+.006);g.gain.exponentialRampToValueAtTime(0.0001,t0+at+dur);o.connect(g);g.connect(AC.destination);o.start(t0+at);o.stop(t0+at+dur+.02)};
+  if(k==='soft'){note(740,560,0,.09,.05);if(confirm)note(988,880,.07,.14,.04)}
+  else if(k==='wood'){note(520,300,0,.05,.09,'triangle');note(1040,700,0,.025,.025);if(confirm)note(700,420,.07,.06,.07,'triangle')}
+  else if(k==='glass'){note(1568,1480,0,.16,.025);note(2350,2300,0,.09,.012);if(confirm)note(2093,2000,.08,.22,.022)}
+  else if(k==='thud'){note(190,80,0,.08,.14);note(1800,900,0,.012,.02,'square');if(confirm)note(260,120,.07,.09,.12)}}
+function hap(kind){if(S.hap===false)return;const A=window.Android;try{if(A&&A.haptic){A.haptic(kind);return}navigator.vibrate&&navigator.vibrate(kind==='confirm'?[14,50,14]:kind==='tick'?6:10)}catch(e){}}
+function ripple(b,e){if(RM)return;const r=b.getBoundingClientRect();if(!r.width||r.height>260)return;const L=document.getElementById('ripples');if(!L)return;
+  const cs=getComputedStyle(b),w=document.createElement('div');w.className='rw';
+  w.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${cs.borderRadius};color:${cs.color}`;
+  const d=document.createElement('span'),z=Math.hypot(r.width,r.height)*2,x=(e.clientX||r.left+r.width/2)-r.left,y=(e.clientY||r.top+r.height/2)-r.top;
+  d.className='rd';d.style.cssText=`width:${z}px;height:${z}px;left:${x}px;top:${y}px`;w.appendChild(d);L.appendChild(w);setTimeout(()=>w.remove(),760)}
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;const b=e.target.closest('button,summary,a.btn,a.vid,.opt');if(!b||b.disabled)return;
+  const strong=b.matches('.tick,.btn.primary,[data-act="set"],[data-act="startwk"],[data-act="finish"],[data-act="build"],[data-act="xadd"]');
+  hap(strong?'confirm':b.closest('#tabs')?'tick':'tap');tapSound(strong);ripple(b,e)},{passive:true});
 /* ---------- render ---------- */
 const app=document.getElementById('app');
 let LASTTAB='';
@@ -2030,6 +2144,15 @@ const fmtKg=v=>String(Math.round(v*10)/10);
 const numKg=x=>parseFloat(String(x??'').replace(',','.'));
 function suggestKg(ex){const c=(S.coach||{})[ex];return c&&c.next?c.next:(S.lastKg[ex]||'')}
 function prepSt(st,it){if(!st.kgs){st.kgs=[];if(st.kg)st.kgs=st.sets.map(()=>st.kg)}if(!st.reps)st.reps=[];return st}
+function lastTime(ex,before){let best=null;
+  for(const s of Object.values(S.log)){if(!s||!s.date||!(s.date<before)||!s.planItems||!s.items)continue;
+    s.planItems.forEach((it,i)=>{if(!it||it.ex!==ex)return;const st=s.items[i];if(!st||!Array.isArray(st.sets))return;
+      const idx=st.sets.map((v,j)=>v?j:-1).filter(j=>j>=0);if(!idx.length)return;
+      if(!best||s.date>best.date)best={date:s.date,reps:idx.map(j=>st.reps&&st.reps[j]!=null?st.reps[j]:it.reps),kgs:idx.map(j=>(st.kgs&&st.kgs[j])||st.kg||'')}})}
+  return best}
+function lastLine(ex,before){const l=lastTime(ex,before);if(!l)return '';
+  const d=new Date(l.date+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  return `<div class="lasttime"><b>Last time · ${d}:</b>${l.reps.map((r,j)=>{const kg=numKg(l.kgs[j]);return `<span>${kg>0?kg+' kg × ':''}${r} reps</span>`}).join('')}</div>`}
 function strengthCtl(it,st,i,key){
   prepSt(st,it);
   const sug=suggestKg(it.ex),c=(S.coach||{})[it.ex];
@@ -2042,7 +2165,7 @@ function strengthCtl(it,st,i,key){
   const tip=c?`<div class="coach ${c.tone}"><b>${c.date===today()&&st.feel?'Coach says':'Coach tip from last time'}:</b> ${c.msg}</div>`:'';
   const rest=resting?`<div class="running rest"><span class="dot"></span><span>${T.paused?'Rest paused':'Resting'}</span><b class="num" data-tleft>${mmss(left())}</b><span class="muted">then set ${T.next}</span><button type="button" class="btn ghost" data-act="tskip">Skip rest</button></div>`:'';
   const feel=st.done&&!st.feel?`<div class="feel"><b>All sets done. How did that feel?</b><div class="row">${[['easy','Too easy'],['right','Just right'],['hard','Too hard']].map(([v,l])=>`<button type="button" class="btn" data-act="feel" data-i="${i}" data-v="${v}">${l}</button>`).join('')}</div></div>`:'';
-  return `${st.feel?'':tip}
+  return `${st.feel?'':tip}${lastLine(it.ex,String(key||'').split('|')[0]||today())}
    <div class="sets"><div class="setrow head" aria-hidden="true"><span>Set</span><span>Kg</span><span>Reps done</span><span></span></div>${rows}</div>
    <div class="tools"><button type="button" class="linkbtn" data-act="addset" data-i="${i}">+ Add a set</button>${it.sets>1?`<button type="button" class="linkbtn" data-act="rmset" data-i="${i}">− Remove a set</button>`:''}</div>
    ${rest}${feel}${st.feel?tip:''}
@@ -2551,11 +2674,12 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='4.2';
+const APP_VER='4.3';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 
 const CHANGES=[
+ ['4.3','28 December 2026',['Search in Moves: type an exercise or a muscle (squat, chest, abs) and add it to your workout in one tap.','Your reps from last time: each exercise now shows the weight and reps you did per set in your last session.','Four new background effects: Aurora, Bubbles, Sparkle and Energy, as well as Glow.','Buttons now respond when pressed, styled to match your look, with quiet tap sounds (Match look, Soft, Wood or Off) and a light vibration you can turn off.']],
  ['4.2','22 December 2026',['New moving background glow: soft coloured light drifts slowly behind the app, styled to match each look (a sweeping light in Bold sport).','Choose Moving, Still or Off in Save & settings › Look & layout. It stays still if your phone is set to reduce motion.']],
  ['4.1','22 December 2026',['Your plan can now fit you: optionally tell GymStart your age range, sex and anything to know (bad knees, bad back, shoulder problems, pregnancy, a health condition).','Exercises that could make a problem worse are swapped for gentler ones, rest and reps adjust, and how-to guides suggest a starting weight for you.','Your answers stay on your phone. Change them any time in Week › Change my goal or days.']],
  ['4.0','19 December 2026',['New look: pick Glass, Bold sport or Clean in Save & settings › Look & layout.','Bigger menu with icons. Put it at the bottom, left or right, or let it choose by itself (side menu on tablets, foldables and sideways phones).','Tablets and unfolded foldables use the whole screen: two columns, with your workout beside the start card.','Text size and menu size options, and screen rotation (upright, sideways or auto).']],
@@ -2814,6 +2938,9 @@ app.addEventListener('click',e=>{
   else if(a==='navpos'){S.navPos=b.dataset.v;save();applyLayout();render();return}
   else if(a==='navsize'){S.navSize=b.dataset.v;save();applyLayout();render();return}
   else if(a==='fx'){S.fx=b.dataset.v;save();applyLayout();render();return}
+  else if(a==='fxs'){S.fxStyle=b.dataset.v;save();applyLayout();render();return}
+  else if(a==='tapsnd'){S.tapSnd=b.dataset.v;save();render();setTimeout(()=>tapSound(false),120);return}
+  else if(a==='hap'){S.hap=b.dataset.v==='on';save();render();if(S.hap)hap('confirm');return}
   else if(a==='textsize'){S.textSize=b.dataset.v;save();applyLayout();render();return}
   else if(a==='orient'){S.orient=b.dataset.v;save();setOrient(S.orient);render();return}
   else if(a==='notif'){S.notif=b.dataset.v==='1';save();notifSync(true);render();return}
@@ -2833,6 +2960,9 @@ app.addEventListener('click',e=>{
   else if(a==='xcat'){xCat=b.dataset.v;xOpen=null;render();const f=document.querySelector('.xfilter');if(f)f.scrollIntoView({block:'start'});return}
   else if(a==='xgo'){xCat='all';xOpen=b.dataset.k;render();const c=document.getElementById('x-'+xOpen);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});return}
   else if(a==='xadd'){xAdd(b.dataset.k);return}
+  else if(a==='xclear'){xQ='';xOpen=null;render();const n=document.getElementById('xq');if(n)n.focus();return}
+  else if(a==='xhow'){const k=b.dataset.k;if(XMETA[k]){xOpen=k;render();const c=document.querySelector('#x-'+k+':not(.xres *)')||document.getElementById('x-'+k);if(c){const d=c.querySelector('details.howto');if(d)d.open=true;c.scrollIntoView({behavior:'smooth',block:'start'})}return}
+    xOpen=xOpen===k?null:k;render();const c=document.getElementById('x-'+k);if(c){const d=c.querySelector('details.howto');if(d)d.open=true;c.scrollIntoView({behavior:'smooth',block:'start'})}return}
   else if(a==='demo-slow'){const st=stOf(b.dataset.id);st.speed=st.speed===1?.5:1;b.textContent=st.speed===1?'Slow motion':'Normal speed';return}
   else if(a==='pace'){
     if(PACE&&PACE.i===i){PACE=null;unwake();render();return}
@@ -2892,6 +3022,7 @@ app.addEventListener('click',e=>{
   render();
 });
 app.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='xq'){const had=!!xQ;xQ=t.value.slice(0,40);const r=document.getElementById('xres');if(r)r.innerHTML=xResults();if(had!==!!xQ){const pos=t.selectionStart;render();const n=document.getElementById('xq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}return}
   if(t.dataset.vol!==undefined){S.vol=+t.value;save();return}
   if(t.dataset.door){S.door=S.door||{};S.door[t.dataset.door]=t.value.slice(0,60);if(!S.door.code&&!S.door.gym&&!S.door.member&&!S.door.note)delete S.door;save();return}
   if(t.dataset.wname!==undefined&&BUILD){BUILD.name=t.value.slice(0,28);return}});

@@ -1,4 +1,10 @@
-**GymStart 4.2**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+**GymStart 4.3**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+
+New in 4.3:
+- Search in Moves and add any exercise to your workout
+- See the weight and reps you did last session for each exercise
+- New background effects: Aurora, Bubbles, Sparkle, Energy
+- Theme-matched button press effects, calm tap sounds and vibration
 
 New in 4.2:
 - Moving background glow behind the app, matched to each look (Moving, Still or Off in settings)
