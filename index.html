@@ -2304,15 +2304,15 @@ function buildReport(){const pr=S.profile||{},g=GOALS[pr.goal]||GOALS.lose,now=n
   const sm=selMus;selMus=null;const front=bodySvg('f',B),back=bodySvg('b',B);selMus=sm;
   const cardioRows=Object.entries(cardioBy).sort((a,b)=>b[1]-a[1]).map(([ex,m])=>`<tr><td>${rEsc(EX[ex].name)}</td><td class="n">${m} min</td></tr>`).join('');
   const css=`@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font:10.5pt/1.45 "Atkinson Hyperlegible",Arial,sans-serif;color:#141414;--ink:#141414;--surface:#fff;--sunk:#f1f1f1;--line:#ddd;--blue:#2b7de9;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-   h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0}
+   h1,h2,h3{font-family:"Barlow Condensed","Roboto Condensed",sans-serif-condensed,"Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0}
    .hero{background:#0d0d0d;color:#fff;border-radius:14px;padding:18px 20px;display:flex;gap:16px;align-items:center;position:relative;overflow:hidden}
    .hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(229,59,47,.55),transparent)}
-   .hero img{width:64px;height:64px;border-radius:14px;flex:none}.brand{font:800 26pt/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.02em}.brand i{font-style:normal;color:#e53b2f}
+   .hero img{width:64px;height:64px;border-radius:14px;flex:none}.brand{font:800 26pt/1 "Barlow Condensed","Roboto Condensed",sans-serif-condensed,"Arial Narrow",Arial,sans-serif;letter-spacing:.02em}.brand i{font-style:normal;color:#e53b2f}
    .hero h1{font-size:15pt;color:#ddd;font-weight:600}.hero p{margin:4px 0 0;color:#bbb;font-size:9pt}
    .sec{margin-top:14px;break-inside:avoid;page-break-inside:avoid}.sec h2{font-size:15pt;border-bottom:3px solid #e53b2f;padding-bottom:2px;margin-bottom:8px;display:flex;gap:8px;align-items:baseline}
    .sec h2 small{font:400 9pt Arial,sans-serif;text-transform:none;color:#777;letter-spacing:0}.brk{break-before:page;page-break-before:always}
    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{border:1px solid #e3e3e3;border-radius:12px;padding:10px 12px;background:#fafafa}
-   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kpi{border-radius:10px;background:#f3f3f3;padding:8px 10px;border-left:4px solid #e53b2f}.kpi b{display:block;font:700 17pt/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif}.kpi span{font-size:8.5pt;color:#555}
+   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kpi{border-radius:10px;background:#f3f3f3;padding:8px 10px;border-left:4px solid #e53b2f}.kpi b{display:block;font:700 17pt/1.1 "Barlow Condensed","Roboto Condensed",sans-serif-condensed,"Arial Narrow",Arial,sans-serif}.kpi span{font-size:8.5pt;color:#555}
    .scorebox{display:flex;gap:16px;align-items:center}.ring{width:120px;height:120px;flex:none}.rbg{fill:none;stroke:#eee;stroke-width:12}.rfg{fill:none;stroke-width:12;stroke-linecap:round}.rnum{font:800 30px "Barlow Condensed",Arial,sans-serif}.rlab{font-size:9px;fill:#777}
    .bars4{display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;align-items:center;font-size:9pt}.bars4 i{display:block;height:8px;border-radius:6px;background:#eee;overflow:hidden}.bars4 i em{display:block;height:100%;background:#e53b2f}
    table{width:100%;border-collapse:collapse;font-size:9pt}th{text-align:left;font:700 8.5pt Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#666;border-bottom:2px solid #141414;padding:4px 5px}
@@ -2330,7 +2330,7 @@ function buildReport(){const pr=S.profile||{},g=GOALS[pr.goal]||GOALS.lose,now=n
    .foot{margin-top:16px;padding-top:8px;border-top:1px solid #ddd;font-size:8pt;color:#777;display:flex;justify-content:space-between;gap:12px}`;
   const pill=(t)=>`<span style="display:inline-block;background:#f1f1f1;border-radius:999px;padding:2px 9px;margin:2px 4px 2px 0;font-size:8.5pt">${rEsc(t)}</span>`;
   return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>GymStart progress report</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap"><style>${css}</style></head><body>
+  ${window.Android?'':'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">'}<style>${css}</style></head><body>
   <div class="hero"><img src="${ICON_PNG}" alt=""><div><div class="brand">GYM<i>START</i></div><h1>Progress report</h1>
    <p>${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${firstDay?' · Training since '+fmtDate(firstDay)+' ('+weeksAll+' week'+(weeksAll>1?'s':'')+')':''}</p>
    <p>Made on your phone. Your data never leaves your device.</p></div></div>
@@ -2970,11 +2970,12 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='4.6';
+const APP_VER='4.6.1';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 
 const CHANGES=[
+ ['4.6.1','31 December 2026',['Android: the progress report now saves straight to a PDF in Downloads/GymStart and opens it, ready to view or share.']],
  ['4.6','31 December 2026',['New: print your progress report. A detailed PDF with your overall score, charts, body map, strength progress, weight, waist, badges, workout history and a personal action plan, in GymStart style.','Find it at the top of Save & settings, or at the bottom of your body map in Stats. Choose Save as PDF to keep it on your phone.','The Save tab is simpler: backup and restore only.']],
  ['4.5','31 December 2026',['New body map in Stats: a front and back picture of your body, coloured by how much each muscle has been trained in the last 4 weeks (grey, orange, yellow, green).','Tap any muscle to see what it does, the exercises you\'ve done for it, where you\'re getting stronger, and how to improve it, with exercises you can add in one tap.','A balance check tells you if you push more than you pull, or train your front thighs much more than the back.']],
  ['4.4','31 December 2026',['Google Play version: ads come from Unity LevelPlay again.','A small ad now sits between exercises on the Today list, and a full-screen ad may show after you finish an exercise (at most one every few minutes, never in the middle of a set).']],
