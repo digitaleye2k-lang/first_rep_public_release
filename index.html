@@ -676,6 +676,43 @@ body.wide main>section.dayview{display:grid}
 .adslot{display:flex;flex-direction:column;align-items:center;gap:4px;margin:4px 0}
 .adslot small{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .adbox{width:300px;max-width:100%;height:250px;border-radius:12px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box;color:var(--muted);overflow:hidden}
+
+/* 4.5: body map */
+.bmwrap{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 4px}
+.bmwrap figure{margin:0;text-align:center}
+.bmwrap figcaption{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bm{width:100%;max-width:230px;height:auto;display:block;margin:0 auto;overflow:visible}
+.bm-base>*{fill:color-mix(in srgb,var(--ink) 10%,var(--surface));stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1}
+.bm path.m{stroke:var(--surface);stroke-width:1.6;cursor:pointer;transition:fill .5s,filter .2s;animation:bmIn .5s ease-out both}
+.bm path.m:hover{filter:brightness(1.08)}
+.bm path.m.sel{stroke:var(--ink);stroke-width:2.4;animation:bmIn .5s ease-out both,bmPulse 1.6s ease-in-out .5s infinite}
+.bm .absl{fill:none;stroke:var(--surface);stroke-width:1.3;pointer-events:none}
+.bm .defl{fill:none;stroke:rgba(0,0,0,.22);stroke-width:1.1;stroke-linecap:round;pointer-events:none}
+.bm .sheen{pointer-events:none}.bm .sheen path{stroke:none}
+.bm .upb circle{fill:var(--blue,#2b7de9);stroke:var(--surface);stroke-width:1.5}
+.bm .upb path{fill:#fff}
+.bm .upb{pointer-events:none}
+@keyframes bmIn{from{opacity:0}to{opacity:1}}
+@keyframes bmPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22) drop-shadow(0 0 4px var(--lvglow,rgba(0,0,0,.25)))}}
+@media (prefers-reduced-motion: reduce){.bm path.m,.bm path.m.sel{animation:none}}
+.bmlegend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:.8rem;margin:6px 0 10px;color:var(--muted)}
+.bmlegend span{display:inline-flex;align-items:center;gap:5px}
+.bmlegend i{display:inline-block;width:12px;height:12px;border-radius:4px}
+.bmlegend i.upi{width:auto;height:auto;padding:0 3px;border-radius:50%;background:var(--blue,#2b7de9);color:#fff;font-style:normal;font-size:.7rem;line-height:14px}
+.bmsum{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--sunk)}
+.bmpanel{border-radius:16px;padding:14px;background:color-mix(in srgb,var(--lv) 12%,var(--surface));border:2px solid color-mix(in srgb,var(--lv) 55%,transparent)}
+.bmhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bmhead h3{margin:0}
+.bmpill{flex:none;padding:4px 10px;border-radius:999px;background:var(--lv);color:#111;font-weight:800;font-size:.8rem}
+.bmbar{height:10px;border-radius:999px;background:var(--sunk);overflow:hidden;margin-top:8px}
+.bmbar i{display:block;height:100%;background:var(--lv);border-radius:inherit;transition:width .6s}
+.bmpanel h4{margin:12px 0 6px;font-size:.95rem}
+.bmdone{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.bmdone li{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:var(--surface)}
+.bmdone li span{color:var(--muted);font-variant-numeric:tabular-nums}
+.bmsug{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bmbal{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--yellow) 16%,var(--surface))}
+.bmbal p{margin:4px 0 0}
 </style>
 
 <div class="fx" id="fx" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><b class="sweep"></b><b class="floor"></b></div><div id="ripples" aria-hidden="true"></div>
@@ -2101,6 +2138,106 @@ if(window.Android&&window.Android.bannerAt){addEventListener('scroll',adSoon,{pa
 window.onBannerReady=()=>{if(tab==='today')render();adSoon()};
 try{if(window.Android&&window.Android.bannerAt){const sh=document.getElementById('sheetHost');if(sh)new MutationObserver(()=>adSync()).observe(sh,{childList:true})}}catch(e){}
 function exAd(key){try{const A=window.Android;if(!A||!A.onExerciseDone)return;const ss=S.log[key];if(!ss||!ss.items.some(x=>!x.done))return;setTimeout(()=>{try{A.onExerciseDone()}catch(e){}},3200)}catch(e){}}
+
+/* ---------- 4.5: body map in Stats ---------- */
+const MG={
+ chest:{n:'Chest',does:'Pushing things away from you: opening heavy doors, pushing yourself up off the floor.',ex:['chest','pecfly','pushup','inclineDB']},
+ shoulders:{n:'Shoulders',does:'Lifting your arms up and overhead, reaching shelves, carrying.',ex:['shoulder','latraise','cableLateral','facePull']},
+ biceps:{n:'Biceps (front of arms)',does:'Bending your elbows: lifting shopping bags, picking things up, pulling.',ex:['curl','bayesian','latpull']},
+ triceps:{n:'Triceps (back of arms)',does:'Straightening your arms: pushing up out of a chair, pushing a trolley.',ex:['pushdown','ohTriceps','chest']},
+ forearms:{n:'Forearms and grip',does:'Holding on: carrying heavy bags, opening jars, hanging on to bars.',ex:['farmerCarry','deadHang','curl']},
+ abs:{n:'Abs (stomach)',does:'Keeps your middle strong and steady, and protects your lower back.',ex:['crunch','deadBug','mcgillCurl']},
+ obliques:{n:'Sides of the core',does:'Twisting, and staying upright when you carry something on one side.',ex:['sidePlank','farmerCarry','birdDog']},
+ quads:{n:'Front of thighs (quads)',does:'Standing up, climbing stairs, walking uphill. Protects your knees.',ex:['legpress','legext','squat','bulgarian']},
+ calves:{n:'Calves and shins',does:'Walking, running, going on tiptoe and keeping your balance.',ex:['stair','treadmill','walk12330']},
+ traps:{n:'Upper back',does:'Good posture: stops rounded shoulders from sitting at a desk or on your phone.',ex:['row','facePull','cablerow']},
+ lats:{n:'Back (lats)',does:'Pulling: pulling a door open, getting up off the floor, climbing.',ex:['latpull','assist','dbrow','row']},
+ lowerback:{n:'Lower back',does:'Bending down and lifting things safely.',ex:['birdDog','rdl','kbSwing']},
+ glutes:{n:'Bum and hips (glutes)',does:'Standing up, walking, climbing. Strong glutes protect your knees and lower back.',ex:['hipThrust','abduct','squat','rdl']},
+ hamstrings:{n:'Back of thighs (hamstrings)',does:'Walking, running and bending. Balances your quads to protect your knees.',ex:['legcurl','rdl','kbSwing']},
+ heart:{n:'Heart and lungs',does:'Stamina and heart health, and it burns the most calories.',ex:['treadmill','bike','cross','zone2']}};
+const MMAP={legpress:{quads:1,glutes:.6,hamstrings:.3},legcurl:{hamstrings:1,calves:.3},legext:{quads:1},abduct:{glutes:1},squat:{quads:1,glutes:.8,hamstrings:.3,abs:.3,lowerback:.3},
+ chest:{chest:1,triceps:.5,shoulders:.5},shoulder:{shoulders:1,triceps:.5,traps:.3},pecfly:{chest:1,shoulders:.3},pushdown:{triceps:1},latraise:{shoulders:1,traps:.3},
+ latpull:{lats:1,biceps:.5,traps:.3},row:{traps:1,lats:.7,biceps:.5,shoulders:.3},assist:{lats:1,biceps:.6,forearms:.4},cablerow:{traps:1,lats:.7,biceps:.5},dbrow:{lats:1,traps:.5,biceps:.5},
+ curl:{biceps:1,forearms:.5},crunch:{abs:1,obliques:.3},hipThrust:{glutes:1,hamstrings:.4},rdl:{hamstrings:1,glutes:.7,lowerback:.5,forearms:.3},bulgarian:{quads:1,glutes:.7},
+ inclineDB:{chest:1,shoulders:.5,triceps:.4},bayesian:{biceps:1},ohTriceps:{triceps:1},pushup:{chest:1,triceps:.5,shoulders:.4,abs:.3},kbSwing:{glutes:1,hamstrings:.7,lowerback:.5},
+ cableLateral:{shoulders:1},facePull:{traps:1,shoulders:.6},reverseNordic:{quads:1},mcgillCurl:{abs:1},birdDog:{lowerback:1,abs:.5,glutes:.3},sidePlank:{obliques:1,abs:.4},deadBug:{abs:1},
+ farmerCarry:{forearms:1,traps:.6,obliques:.5,shoulders:.3},deadHang:{forearms:1,lats:.4},wallSit:{quads:1},burpee:{chest:.4,quads:.4,abs:.3},mountainClimber:{abs:.6,shoulders:.3}};
+const MKEY=[[/upper chest|chest/,'chest'],[/shoulder/,'shoulders'],[/biceps|front of (the|your) arms/,'biceps'],[/triceps|back of (the|your) arms/,'triceps'],[/grip|forearm/,'forearms'],
+ [/abs|stomach|front of your core|deep core/,'abs'],[/sides of your core|oblique/,'obliques'],[/front of (the )?thighs|quads/,'quads'],[/hamstring|back of (the )?thighs/,'hamstrings'],
+ [/bum|glute|outer hip/,'glutes'],[/lower back/,'lowerback'],[/upper back|middle of the back/,'traps'],[/\bback\b|lats|wing/,'lats'],[/calves|calf|shin/,'calves']];
+function musFor(ex){if(MMAP[ex])return MMAP[ex];const e=EX[ex];if(!e)return {};const w=(e.works||'').toLowerCase(),o={};let first=true;
+  MKEY.forEach(([re,g])=>{if(re.test(w)&&!o[g]){o[g]=first?1:.5;first=false}});return o}
+function bodyStats(){const since=daysAgo(28),all=Object.values(S.log).filter(hasLog),recent=all.filter(s=>s.date>=since);
+  const firstDay=all.length?all.map(s=>s.date).sort()[0]:null;
+  const weeks=firstDay?Math.max(1,Math.min(4,Math.ceil((Date.now()-new Date(firstDay+'T12:00').getTime())/(7*864e5)))):1;
+  const sc={},done={};Object.keys(MG).forEach(k=>{sc[k]=0;done[k]={}});
+  recent.forEach(s=>s.items.forEach((x,i)=>{const it=(s.planItems||[])[i];if(!it||!EX[it.ex])return;
+    if(it.mins){if(x.done&&it.ex!=='stretch'&&!(XMETA[it.ex]&&XMETA[it.ex].cat==='cool')){sc.heart+=it.mins;done.heart[it.ex]=(done.heart[it.ex]||0)+it.mins}return}
+    const n=(x.sets||[]).filter(Boolean).length;if(!n)return;const m=musFor(it.ex);
+    Object.entries(m).forEach(([g,w])=>{sc[g]+=n*w;if(w>=.5)done[g][it.ex]=(done[g][it.ex]||0)+n})}));
+  const H=liftHistory(),up={};Object.keys(MG).forEach(k=>up[k]=[]);
+  Object.entries(H).forEach(([ex,h])=>{const wk=h.filter(z=>z.top>0&&z.date>=daysAgo(56));if(wk.length<2)return;const a=wk[0].top,b=wk[wk.length-1].top;
+    if(b>a)Object.entries(musFor(ex)).forEach(([g,w])=>{if(w>=1)up[g].push([ex,a,b])})});
+  const lv={};Object.keys(MG).forEach(k=>{const per=sc[k]/weeks;lv[k]={per,level:k==='heart'?(per<=0?0:per<30?1:per<90?2:3):(per<=0?0:per<3?1:per<8?2:3)}});
+  return {lv,done,up,weeks,empty:!recent.length}}
+const LVC=['#a3a8b0','#f08a24','#e8c21c','#22b066'],LVN=['Not trained yet','Needs work','Getting there','Well trained'];
+let selMus=null;
+const BODY_F=[['delts','shoulders','M66 74 Q52 76 47 96 Q49 108 56 113 Q62 97 73 87 Z'],['pec','chest','M100 80 L100 113 Q86 117 72 111 Q64 100 70 87 Q84 77 100 80 Z'],
+ ['bic','biceps','M47 101 Q41 121 45 147 Q51 151 58 147 Q62 125 58 109 Q54 101 47 101 Z'],['fore','forearms','M44 152 Q37 174 39 197 Q45 201 50 199 Q58 177 58 153 Z'],
+ ['obl','obliques','M71 115 Q83 119 86 123 L86 187 Q78 185 74 179 Q68 150 71 115 Z'],['quad','quads','M74 206 Q67 242 72 293 Q82 301 93 295 Q99 253 97 214 Q86 206 74 206 Z'],
+ ['shin','calves','M74 318 Q69 342 75 374 Q82 380 88 374 Q93 344 89 318 Z']];
+const BODY_B=[['lat','lats','M72 90 Q64 122 73 162 Q86 174 99 170 L99 124 Q88 112 83 95 Z'],['rdelt','shoulders','M66 74 Q52 76 47 96 Q49 108 56 113 Q62 97 73 87 Z'],
+ ['tri','triceps','M47 101 Q41 121 45 147 Q51 151 58 147 Q62 125 58 109 Q54 101 47 101 Z'],['fore','forearms','M44 152 Q37 174 39 197 Q45 201 50 199 Q58 177 58 153 Z'],
+ ['glute','glutes','M76 195 Q69 215 77 233 Q91 240 99 230 L99 199 Q88 192 76 195 Z'],['ham','hamstrings','M74 237 Q69 267 75 297 Q86 303 94 297 Q98 265 96 238 Q86 233 74 237 Z'],
+ ['calf','calves','M73 313 Q65 337 73 364 Q82 370 90 362 Q95 335 88 313 Z']];
+const BADGE_AT={f:{chest:[86,97],shoulders:[56,92],biceps:[52,126],forearms:[48,176],abs:[100,150],obliques:[78,152],quads:[84,252],calves:[81,346],heart:[115,92]},
+ b:{traps:[100,92],lats:[84,138],shoulders:[56,92],triceps:[52,126],forearms:[48,176],lowerback:[100,180],glutes:[87,214],hamstrings:[85,268],calves:[81,338]}};
+function bodySvg(side,B){const lv=B.lv,c=k=>LVC[lv[k].level],on=k=>selMus===k?' sel':'',parts=side==='f'?BODY_F:BODY_B;let d=0;
+  const P=(g,path,extra='')=>`<path class="m${on(g)}" d="${path}" fill="${c(g)}" data-act="mus" data-m="${g}" style="animation-delay:${(d++)*35}ms" ${extra}><title>${MG[g].n}: ${LVN[lv[g].level]}</title></path>`;
+  const base=`<g class="bm-base"><ellipse cx="100" cy="34" rx="17" ry="21"/><path d="M91 52 L109 52 L111 68 L89 68 Z"/><path d="M64 72 Q100 62 136 72 L141 118 Q139 152 131 186 L128 200 L72 200 L69 186 Q61 152 59 118 Z"/>
+   <path d="M76 192 L124 192 L127 212 L100 224 L73 212 Z"/><circle cx="44" cy="206" r="7"/><circle cx="156" cy="206" r="7"/><ellipse cx="83" cy="306" rx="9" ry="10"/><ellipse cx="117" cy="306" rx="9" ry="10"/>
+   <path d="M74 376 Q72 392 70 398 L92 398 Q90 388 88 376 Z"/><path d="M126 376 Q128 392 130 398 L108 398 Q110 388 112 376 Z"/></g>`;
+  let m='',sh='';const S2=p=>`<path d="${p}"/>`;parts.forEach(([,g,path])=>{m+=P(g,path)+`<g transform="translate(200,0) scale(-1,1)">${P(g,path)}</g>`;sh+=S2(path)+`<g transform="translate(200,0) scale(-1,1)">${S2(path)}</g>`});
+  if(side==='f'){m+=P('abs','M88 117 Q100 113 112 117 L114 187 Q100 195 86 187 Z')+`<path class="absl" d="M100 118 V188 M87 136 H113 M87 154 H113 M87 171 H113"/>`;
+    m+=P('heart','M115 86 c-3 -5 -10 -4 -10 2 c0 5 6 8 10 12 c4 -4 10 -7 10 -12 c0 -6 -7 -7 -10 -2 Z','')}
+  else{m+=P('traps','M100 60 L119 76 L113 113 L100 122 L87 113 L81 76 Z')+P('lowerback','M84 166 Q100 172 116 166 L118 191 Q100 197 82 191 Z')}
+  const defl=side==='f'?'M86 222 Q83 256 87 290 M114 222 Q117 256 113 290 M81 326 Q80 348 82 370 M119 326 Q120 348 118 370 M60 84 Q62 96 66 104 M140 84 Q138 96 134 104 M76 104 Q88 110 98 108 M124 104 Q112 110 102 108'
+    :'M100 122 V192 M85 244 Q83 270 85 294 M115 244 Q117 270 115 294 M80 320 Q78 340 81 358 M120 320 Q122 340 119 358 M88 205 Q90 220 96 228 M112 205 Q110 220 104 228';
+  m+=`<path class="defl" d="${defl}"/><g class="sheen" fill="url(#sh${side})">${sh}${side==='f'?S2('M88 117 Q100 113 112 117 L114 187 Q100 195 86 187 Z'):S2('M100 60 L119 76 L113 113 L100 122 L87 113 L81 76 Z')}</g>`;
+  const bd=Object.entries(BADGE_AT[side]).filter(([g])=>B.up[g]&&B.up[g].length).map(([g,[x,y]])=>`<g class="upb" transform="translate(${x},${y})"><circle r="7"/><path d="M0 -4 L4 1 H1.5 V4 H-1.5 V1 H-4 Z"/></g>`).join('');
+  const defs=`<defs><linearGradient id="sh${side}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+   <radialGradient id="fl${side}"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="400" rx="46" ry="6" fill="url(#fl${side})"/>`;
+  return `<svg viewBox="30 8 140 400" class="bm" role="img" aria-label="${side==='f'?'Front':'Back'} of the body, coloured by how much each muscle has been trained">${defs}${base}${m}${bd}</svg>`}
+function bodyCard(){if(!S.profile)return '';const B=bodyStats(),lv=B.lv,keys=Object.keys(MG);
+  if(!selMus){const muscles=keys.filter(k=>k!=='heart');selMus=B.empty?'quads':muscles.slice().sort((a,b)=>lv[a].per-lv[b].per)[0]}
+  const g=selMus,L=lv[g],G=MG[g],isH=g==='heart',tgt=isH?90:8,unit=isH?'min':'sets';
+  const dn=Object.entries(B.done[g]).sort((a,b)=>b[1]-a[1]),avoid=avoidSet(S.profile),day=xAddDay();
+  const sug=G.ex.filter(k=>EX[k]&&!avoid.has(k)&&!B.done[g][k]).slice(0,3);
+  const best=keys.filter(k=>lv[k].level===3).map(k=>MG[k].n.split(' (')[0]),weak=keys.filter(k=>k!=='heart'&&lv[k].level<=1).sort((a,b)=>lv[a].per-lv[b].per).slice(0,3).map(k=>MG[k].n.split(' (')[0]);
+  const push=lv.chest.per+lv.shoulders.per,pull=lv.lats.per+lv.traps.per,qd=lv.quads.per,hm=lv.hamstrings.per+lv.glutes.per*.5,bal=[];
+  if(push>3&&push>pull*1.6)bal.push('You push more than you pull. Add a back exercise (row or pulldown) to balance your shoulders and posture.');
+  if(qd>3&&qd>hm*1.8)bal.push('Your front thighs get more work than the back of your thighs and bum. Add a leg curl or hip thrust to protect your knees.');
+  const tip=B.empty?'Do your first workout and this map lights up as you go.':L.level===0?`Not trained in the last ${B.weeks===1?'week':B.weeks+' weeks'}. Add one exercise below to your next workout.`:
+    L.level===1?`A start! Aim for about ${isH?'90 minutes of cardio':'8 sets'} a week. One more exercise for this area on 2 of your gym days gets you there.`:
+    L.level===2?`Good progress. ${isH?'Add 10 minutes of cardio to two workouts':'Add one set, or a few kg when the last reps feel easy,'} to reach "well trained".`:
+    `Brilliant, this area is well trained. Keep it up, and keep adding a little weight when 12 reps feel easy.`;
+  return `<div class="card bodycard"><h2>Your body map</h2><p class="muted" style="margin-top:-4px">Last ${B.weeks===1?'week':B.weeks+' weeks'} of training. Tap a muscle to see what you've done and how to improve it.</p>
+   <div class="bmwrap"><figure><figcaption>Front</figcaption>${bodySvg('f',B)}</figure><figure><figcaption>Back</figcaption>${bodySvg('b',B)}</figure></div>
+   <div class="bmlegend">${LVN.map((n,i)=>`<span><i style="background:${LVC[i]}"></i>${n}</span>`).join('')}<span><i class="upi">⬆</i>Getting stronger</span></div>
+   ${!B.empty&&(best.length||weak.length)?`<p class="bmsum">${best.length?`💪 <b>Strongest:</b> ${best.slice(0,3).join(', ')}. `:''}${weak.length?`🎯 <b>Needs work:</b> ${weak.join(', ')}.`:''}</p>`:''}
+   <div class="bmpanel" style="--lv:${LVC[L.level]}">
+    <div class="bmhead"><h3>${G.n}</h3><span class="bmpill">${LVN[L.level]}</span></div>
+    <p class="muted">${G.does}</p>
+    <div class="bmbar"><i style="width:${Math.min(100,L.per/tgt*100)}%"></i></div>
+    <p class="hint" style="margin-top:2px">${L.per>=10?Math.round(L.per):L.per.toFixed(1).replace('.0','')} ${unit} a week · aim for ${tgt}+</p>
+    ${dn.length?`<h4>What you've done</h4><ul class="bmdone">${dn.slice(0,5).map(([ex,n])=>`<li><b>${EX[ex].name}</b><span>${n} ${isH?'min':'set'+(n===1?'':'s')}</span></li>`).join('')}</ul>`:''}
+    ${B.up[g]&&B.up[g].length?`<h4>⬆ Getting stronger</h4><ul class="bmdone">${B.up[g].slice(0,3).map(([ex,a,b])=>`<li><b>${EX[ex].name}</b><span>${a} → ${b} kg</span></li>`).join('')}</ul>`:''}
+    <h4>How to improve</h4><p>${tip}</p>
+    ${sug.length?`<div class="bmsug">${sug.map(k=>`<div class="xr"><div><b>${EX[k].name}</b><small>${(EX[k].works||'').split('.')[0]}</small></div><button type="button" class="btn ghost" data-act="musgo" data-k="${k}">How to</button>${day?(inWorkout(day,k)?`<span class="inwk">✓ Added</span>`:`<button type="button" class="btn primary" data-act="xadd" data-k="${k}">+ Add</button>`):''}</div>`).join('')}</div>`:''}
+   </div>
+   ${bal.length?`<div class="bmbal"><b>⚖️ Balance check</b>${bal.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
+  </div>`}
 /* ---------- render ---------- */
 const app=document.getElementById('app');
 let LASTTAB='';
@@ -2661,6 +2798,7 @@ function vProgress(){
    ${S.profile.goal==='lose'?'<p>150 minutes is the health target. For weight loss, more is better: build towards <b>300 minutes</b> a week over time.</p>':''}
    <p class="hint">Gym minutes are estimated: cardio time done plus about 2.5 min per strength set (including rest).</p></div>
   ${streakCard()}
+  ${bodyCard()}
   ${reviewCards()}
   <div class="card"><h2>Weight</h2>
    <div class="row"><label class="kg" for="wIn"><input id="wIn" inputmode="decimal" placeholder="${last?last.kg:'kg'}"><span class="muted">kg</span></label><button class="btn primary" style="--day:var(--ink)" type="button" data-act="addw">Log today</button></div>
@@ -2698,11 +2836,12 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='4.4';
+const APP_VER='4.5';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 
 const CHANGES=[
+ ['4.5','31 December 2026',['New body map in Stats: a front and back picture of your body, coloured by how much each muscle has been trained in the last 4 weeks (grey, orange, yellow, green).','Tap any muscle to see what it does, the exercises you\'ve done for it, where you\'re getting stronger, and how to improve it, with exercises you can add in one tap.','A balance check tells you if you push more than you pull, or train your front thighs much more than the back.']],
  ['4.4','31 December 2026',['Google Play version: ads come from Unity LevelPlay again.','A small ad now sits between exercises on the Today list, and a full-screen ad may show after you finish an exercise (at most one every few minutes, never in the middle of a set).']],
  ['4.3','28 December 2026',['Search in Moves: type an exercise or a muscle (squat, chest, abs) and add it to your workout in one tap.','Your reps from last time: each exercise now shows the weight and reps you did per set in your last session.','Four new background effects: Aurora, Bubbles, Sparkle and Energy, as well as Glow.','Buttons now respond when pressed, styled to match your look, with quiet tap sounds (Match look, Soft, Wood or Off) and a light vibration you can turn off.']],
  ['4.2','22 December 2026',['New moving background glow: soft coloured light drifts slowly behind the app, styled to match each look (a sweeping light in Bold sport).','Choose Moving, Still or Off in Save & settings › Look & layout. It stays still if your phone is set to reduce motion.']],
@@ -2985,6 +3124,8 @@ app.addEventListener('click',e=>{
   else if(a==='xcat'){xCat=b.dataset.v;xOpen=null;render();const f=document.querySelector('.xfilter');if(f)f.scrollIntoView({block:'start'});return}
   else if(a==='xgo'){xCat='all';xOpen=b.dataset.k;render();const c=document.getElementById('x-'+xOpen);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});return}
   else if(a==='xadd'){xAdd(b.dataset.k);return}
+  else if(a==='mus'){selMus=b.dataset.m;render();const p=document.querySelector('.bmpanel');if(p&&p.getBoundingClientRect().top>innerHeight*.75)p.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  else if(a==='musgo'){xQ=EX[b.dataset.k].name;xOpen=b.dataset.k;tab='explore';render();window.scrollTo(0,0);const c=document.getElementById('x-'+b.dataset.k);if(c){const d=c.querySelector('details.howto');if(d)d.open=true;c.scrollIntoView({block:'start'})}return}
   else if(a==='xclear'){xQ='';xOpen=null;render();const n=document.getElementById('xq');if(n)n.focus();return}
   else if(a==='xhow'){const k=b.dataset.k;if(XMETA[k]){xOpen=k;render();const c=document.querySelector('#x-'+k+':not(.xres *)')||document.getElementById('x-'+k);if(c){const d=c.querySelector('details.howto');if(d)d.open=true;c.scrollIntoView({behavior:'smooth',block:'start'})}return}
     xOpen=xOpen===k?null:k;render();const c=document.getElementById('x-'+k);if(c){const d=c.querySelector('details.howto');if(d)d.open=true;c.scrollIntoView({behavior:'smooth',block:'start'})}return}
