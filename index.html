@@ -2238,6 +2238,139 @@ function bodyCard(){if(!S.profile)return '';const B=bodyStats(),lv=B.lv,keys=Obj
    </div>
    ${bal.length?`<div class="bmbal"><b>⚖️ Balance check</b>${bal.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
   </div>`}
+
+/* ---------- 4.6: printable progress report (PDF) ---------- */
+function rEsc(v){return String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
+function rLine(pts,o={}){const W=o.w||520,H=o.h||170,l=40,r=12,t=12,b=26;if(pts.length<1)return '';
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]).concat(o.target?[o.target]:[]);let mn=Math.min(...ys),mx=Math.max(...ys);if(mx-mn<2){mn-=1;mx+=1}const pad=(mx-mn)*.1;mn-=pad;mx+=pad;
+  const x0=Math.min(...xs),x1=Math.max(...xs),X=v=>l+(x1===x0?(W-l-r)/2:(v-x0)/(x1-x0)*(W-l-r)),Y=v=>t+(1-(v-mn)/(mx-mn))*(H-t-b);
+  let g='';for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${l-6}" y="${Y(v)+3}" text-anchor="end" class="ax">${v.toFixed(o.dp??1)}</text>`}
+  const d=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+  const area=d+` L${X(pts[pts.length-1][0]).toFixed(1)} ${H-b} L${X(pts[0][0]).toFixed(1)} ${H-b} Z`;
+  const lab=[pts[0],pts[pts.length-1]].map((p,i)=>`<text x="${X(p[0])}" y="${H-8}" text-anchor="${i?'end':'start'}" class="ax">${rEsc(o.lab?o.lab(p[0]):p[0])}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart">${g}${o.target?`<line x1="${l}" x2="${W-r}" y1="${Y(o.target)}" y2="${Y(o.target)}" class="tgt"/><text x="${W-r}" y="${Y(o.target)-4}" text-anchor="end" class="ax tgtl">Target ${o.target}</text>`:''}
+   <path d="${area}" class="area"/><path d="${d}" class="ln"/>${pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" class="pt"/>`).join('')}${lab}</svg>`}
+function rBars(rows,o={}){const W=o.w||520,H=o.h||160,l=34,r=8,t=14,b=30,n=rows.length,mx=Math.max(1,...rows.map(x=>x[1]),o.goal||0),bw=(W-l-r)/n;
+  const Y=v=>t+(1-v/mx)*(H-t-b);let g='';for(let i=0;i<=3;i++){const v=mx*i/3;g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${l-5}" y="${Y(v)+3}" text-anchor="end" class="ax">${Math.round(v)}</text>`}
+  const bars=rows.map((x,i)=>{const h=H-b-Y(x[1]);return `<rect x="${l+i*bw+bw*.18}" y="${Y(x[1])}" width="${bw*.64}" height="${Math.max(0,h)}" rx="3" class="${o.goal&&x[1]>=o.goal?'bar ok':'bar'}"/>${x[1]?`<text x="${l+i*bw+bw/2}" y="${Y(x[1])-3}" text-anchor="middle" class="ax val">${x[1]}</text>`:''}<text x="${l+i*bw+bw/2}" y="${H-12}" text-anchor="middle" class="ax">${rEsc(x[0])}</text>`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart">${g}${o.goal?`<line x1="${l}" x2="${W-r}" y1="${Y(o.goal)}" y2="${Y(o.goal)}" class="tgt"/>`:''}${bars}</svg>`}
+function rSpark(vals){if(vals.length<2)return '';const W=110,H=28,mn=Math.min(...vals),mx=Math.max(...vals),rg=mx-mn||1;
+  const d=vals.map((v,i)=>(i?'L':'M')+(3+i*(W-6)/(vals.length-1)).toFixed(1)+' '+(H-4-(v-mn)/rg*(H-8)).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" class="spark"><path d="${d}"/></svg>`}
+function rRing(score,label){const R=52,C=2*Math.PI*R,col=score>=75?'#22b066':score>=50?'#e8c21c':score>=25?'#f08a24':'#e53b2f';
+  return `<svg viewBox="0 0 130 130" class="ring"><circle cx="65" cy="65" r="${R}" class="rbg"/><circle cx="65" cy="65" r="${R}" stroke="${col}" class="rfg" stroke-dasharray="${(C*score/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 65 65)"/>
+   <text x="65" y="66" text-anchor="middle" class="rnum">${score}</text><text x="65" y="86" text-anchor="middle" class="rlab">out of 100</text></svg>`}
+function buildReport(){const pr=S.profile||{},g=GOALS[pr.goal]||GOALS.lose,now=new Date(),todayK=today();
+  const all=Object.values(S.log).filter(s=>s&&hasLog(s)).sort((a,b)=>a.date<b.date?-1:1),fin=all.filter(s=>s.end);
+  const firstDay=all.length?all[0].date:null,B=bodyStats(),R=coachReview(),H=R.H||liftHistory(),st=streakInfo(),ls=liftStats(),wk=weekStats();
+  const weeksAll=firstDay?Math.max(1,Math.ceil((now-new Date(firstDay+'T12:00'))/(7*864e5))):1;
+  // totals
+  let sets=0,vol=0,cardio=0,mins=0;const cardioBy={};all.forEach(s=>{mins+=sessMins(s);s.items.forEach((x,i)=>{const it=(s.planItems||[])[i];if(!it||!EX[it.ex])return;
+    if(it.mins){if(x.done&&it.ex!=='stretch'&&!(XMETA[it.ex]&&XMETA[it.ex].cat==='cool')){cardio+=it.mins;cardioBy[it.ex]=(cardioBy[it.ex]||0)+it.mins}return}
+    (x.sets||[]).forEach((on,j)=>{if(!on)return;sets++;const kg=numKg(x.kgs&&x.kgs[j])||numKg(x.kg)||0;vol+=kg*((x.reps&&x.reps[j]!=null)?+x.reps[j]:it.reps)})})});
+  const walks=(S.walks||[]).reduce((a,w)=>a+w.mins,0),ws=(S.weights||[]).slice().sort((a,b)=>a.date<b.date?-1:1),wa=(S.waists||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+  // score
+  const recent=all.filter(s=>s.date>=daysAgo(28)),wkN=Math.min(4,weeksAll),perWk=recent.length/wkN,plan=pr.days||3;
+  const cons=Math.min(1,perWk/plan),musK=Object.keys(MG).filter(k=>k!=='heart'),cover=musK.reduce((a,k)=>a+B.lv[k].level,0)/(musK.length*3);
+  const liftsK=Object.keys(H).filter(k=>H[k].filter(z=>z.top>0).length>=2),upN=liftsK.filter(k=>{const h=H[k].filter(z=>z.top>0);return h[h.length-1].top>h[0].top}).length;
+  const prog=liftsK.length?upN/liftsK.length:0,finR=recent.length?recent.filter(s=>s.end).length/recent.length:0;
+  const score=all.length?Math.round((cons*.4+cover*.3+prog*.2+finR*.1)*100):0,verdict=score>=75?'Excellent work':score>=50?'Good progress':score>=25?'Getting started':'Just beginning';
+  const chip=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
+  // weekly bars (last 12 weeks)
+  const wkRows=[];for(let i=11;i>=0;i--){const d0=new Date(weekStart(now).getTime()-i*7*864e5),a=dk(d0),z=dk(new Date(d0.getTime()+6*864e5));
+    const ss=all.filter(s=>s.date>=a&&s.date<=z);wkRows.push([d0.toLocaleDateString('en-GB',{day:'numeric',month:'short'}),ss.length,ss.reduce((q,s)=>q+sessMins(s),0)+(S.walks||[]).filter(w=>w.date>=a&&w.date<=z).reduce((q,w)=>q+w.mins,0)])}
+  // lifts table
+  const liftRows=Object.entries(H).filter(([,h])=>h.length).sort((a,b)=>b[1].length-a[1].length).map(([ex,h])=>{const kg=h.filter(z=>z.top>0),f=kg[0],l=kg[kg.length-1],best=kg.length?Math.max(...kg.map(z=>z.top)):0;
+    const ch=f&&l&&f.top>0?Math.round((l.top-f.top)/f.top*100):0,last=h[h.length-1];
+    return `<tr><td><b>${rEsc(EX[ex].name)}</b></td><td class="n">${h.length}</td><td class="n">${f?f.top+' kg':'–'}</td><td class="n">${l?l.top+' kg':'–'}</td><td class="n">${best?best+' kg':'–'}</td>
+     <td class="n ${ch>0?'up':ch<0?'down':''}">${kg.length>=2?(ch>0?'▲ +':ch<0?'▼ ':'')+ch+'%':'–'}</td><td>${rSpark(kg.map(z=>z.top))}</td><td class="n">${last.sets.map(z=>z.reps).join(' · ')}</td><td>${last.feel?{easy:'😌 Easy',ok:'🙂 About right',hard:'😮‍💨 Hard'}[last.feel]||rEsc(last.feel):'–'}</td></tr>`}).join('');
+  // muscles table
+  const musRows=Object.keys(MG).map(k=>{const L=B.lv[k],dn=Object.entries(B.done[k]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([ex])=>EX[ex].name).join(', '),up=B.up[k].slice(0,2).map(([ex,a,b])=>`+${Math.round((b-a)*10)/10} kg`).join(', ');
+    return `<tr><td><b>${MG[k].n}</b></td><td><span class="dot" style="background:${LVC[L.level]}"></span>${LVN[L.level]}</td><td class="n">${k==='heart'?Math.round(L.per)+' min':(L.per>=10?Math.round(L.per):L.per.toFixed(1).replace('.0',''))+' sets'}</td><td>${rEsc(dn)||'–'}</td><td class="up">${rEsc(up)}</td></tr>`}).join('');
+  // action plan
+  const avoid=avoidSet(pr),acts=[];R.fix.forEach(x=>acts.push(x));
+  musK.filter(k=>B.lv[k].level<=1).sort((a,b)=>B.lv[a].per-B.lv[b].per).slice(0,4).forEach(k=>{const sug=MG[k].ex.filter(e=>EX[e]&&!avoid.has(e)).slice(0,2).map(e=>EX[e].name);
+    if(sug.length)acts.push(`<b>Train your ${MG[k].n.split(' (')[0].toLowerCase()}.</b> ${B.lv[k].level?'Only about '+B.lv[k].per.toFixed(1)+' sets a week so far.':'Not trained in the last 4 weeks.'} Add ${sug.join(' or ')} (find them in Moves). ${MG[k].does}`)});
+  const push=B.lv.chest.per+B.lv.shoulders.per,pull=B.lv.lats.per+B.lv.traps.per;if(push>3&&push>pull*1.6)acts.push('<b>Balance pushing with pulling.</b> You do more chest and shoulder work than back work. Add a row or a pulldown to protect your shoulders and posture.');
+  if(B.lv.quads.per>3&&B.lv.quads.per>(B.lv.hamstrings.per+B.lv.glutes.per*.5)*1.8)acts.push('<b>Work the back of your legs.</b> Your front thighs get far more work. Add a leg curl or hip thrust to protect your knees.');
+  if(B.lv.heart.level<2)acts.push(`<b>Add more cardio.</b> About ${Math.round(B.lv.heart.per)} minutes a week in the gym. Aim for 90+, plus walks, to reach the 150-minute health target${pr.goal==='lose'?' (and 300 for faster weight loss)':''}.`);
+  if(pr.goal==='lose')acts.push('<b>For weight loss, food matters most.</b> Keep protein with every meal, plenty of veg, and fewer sugary drinks and snacks. Weigh in once a week, same day and time.');
+  else if(pr.goal==='muscle'||pr.goal==='strength')acts.push('<b>Keep adding weight.</b> When you hit the top of your rep range for every set and it feels OK, add the smallest step (2.5 kg) next time. Eat enough protein and sleep 7–9 hours.');
+  if(!acts.length)acts.push('<b>Keep doing what you\'re doing.</b> Turn up, finish your workouts and add a little weight when it feels easy.');
+  const hist=all.slice().reverse().slice(0,40).map(s=>{let n=0,v=0;s.items.forEach((x,i)=>{const it=(s.planItems||[])[i];if(!it||it.mins)return;(x.sets||[]).forEach((on,j)=>{if(on){n++;v+=(numKg(x.kgs&&x.kgs[j])||0)*((x.reps&&x.reps[j]!=null)?+x.reps[j]:it.reps)}})});
+    return `<tr><td>${fmtDate(s.date)}</td><td>${rEsc(s.name||'Workout')}</td><td class="n">${s.items.filter(x=>x.done).length}/${s.items.length}</td><td class="n">${n}</td><td class="n">${Math.round(v).toLocaleString('en-GB')}</td><td class="n">${sessMins(s)}</td><td>${s.end?'✓ Finished':'Not finished'}${s.rating?' · '+{good:'Great',ok:'OK',hard:'Tough'}[s.rating]:''}</td></tr>`}).join('');
+  const earned=BADGES.filter(b=>(S.badges||{})[b[0]]),care=(pr.care||[]).map(k=>(CARE.find(c=>c[0]===k)||[k,k])[1]);
+  const wChg=ws.length>1?(ws[ws.length-1].kg-ws[0].kg):null,dayN=k=>{const[y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+  const sm=selMus;selMus=null;const front=bodySvg('f',B),back=bodySvg('b',B);selMus=sm;
+  const cardioRows=Object.entries(cardioBy).sort((a,b)=>b[1]-a[1]).map(([ex,m])=>`<tr><td>${rEsc(EX[ex].name)}</td><td class="n">${m} min</td></tr>`).join('');
+  const css=`@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font:10.5pt/1.45 "Atkinson Hyperlegible",Arial,sans-serif;color:#141414;--ink:#141414;--surface:#fff;--sunk:#f1f1f1;--line:#ddd;--blue:#2b7de9;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+   h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0}
+   .hero{background:#0d0d0d;color:#fff;border-radius:14px;padding:18px 20px;display:flex;gap:16px;align-items:center;position:relative;overflow:hidden}
+   .hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(229,59,47,.55),transparent)}
+   .hero img{width:64px;height:64px;border-radius:14px;flex:none}.brand{font:800 26pt/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.02em}.brand i{font-style:normal;color:#e53b2f}
+   .hero h1{font-size:15pt;color:#ddd;font-weight:600}.hero p{margin:4px 0 0;color:#bbb;font-size:9pt}
+   .sec{margin-top:14px;break-inside:avoid;page-break-inside:avoid}.sec h2{font-size:15pt;border-bottom:3px solid #e53b2f;padding-bottom:2px;margin-bottom:8px;display:flex;gap:8px;align-items:baseline}
+   .sec h2 small{font:400 9pt Arial,sans-serif;text-transform:none;color:#777;letter-spacing:0}.brk{break-before:page;page-break-before:always}
+   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{border:1px solid #e3e3e3;border-radius:12px;padding:10px 12px;background:#fafafa}
+   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kpi{border-radius:10px;background:#f3f3f3;padding:8px 10px;border-left:4px solid #e53b2f}.kpi b{display:block;font:700 17pt/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif}.kpi span{font-size:8.5pt;color:#555}
+   .scorebox{display:flex;gap:16px;align-items:center}.ring{width:120px;height:120px;flex:none}.rbg{fill:none;stroke:#eee;stroke-width:12}.rfg{fill:none;stroke-width:12;stroke-linecap:round}.rnum{font:800 30px "Barlow Condensed",Arial,sans-serif}.rlab{font-size:9px;fill:#777}
+   .bars4{display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;align-items:center;font-size:9pt}.bars4 i{display:block;height:8px;border-radius:6px;background:#eee;overflow:hidden}.bars4 i em{display:block;height:100%;background:#e53b2f}
+   table{width:100%;border-collapse:collapse;font-size:9pt}th{text-align:left;font:700 8.5pt Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#666;border-bottom:2px solid #141414;padding:4px 5px}
+   td{padding:4px 5px;border-bottom:1px solid #eee;vertical-align:middle}tr{break-inside:avoid}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.up{color:#16884d;font-weight:700}.down{color:#c0392b;font-weight:700}
+   .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+   .chart{width:100%;height:auto}.grid{stroke:#e6e6e6}.ax{font-size:9px;fill:#777}.ax.val{fill:#141414;font-weight:700}.ln{fill:none;stroke:#e53b2f;stroke-width:2.5}.area{fill:rgba(229,59,47,.10)}.pt{fill:#e53b2f}.tgt{stroke:#22b066;stroke-dasharray:4 3}.tgtl{fill:#16884d}
+   .bar{fill:#2b2b2b}.bar.ok{fill:#22b066}.spark{width:100px;height:26px}.spark path{fill:none;stroke:#e53b2f;stroke-width:2}
+   .bodies{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:330px;margin:0 auto}.bodies figure{margin:0;text-align:center}.bodies figcaption{font:700 8pt Arial;letter-spacing:.08em;color:#777}
+   .bm{width:100%;height:auto}.bm-base>*{fill:#e9e9e9;stroke:#c9c9c9;stroke-width:1}.bm path.m{stroke:#fff;stroke-width:1.6}.bm .absl{fill:none;stroke:#fff;stroke-width:1.3}.bm .defl{fill:none;stroke:rgba(0,0,0,.22);stroke-width:1.1}.bm .sheen path{stroke:none}
+   .bm .upb circle{fill:#2b7de9;stroke:#fff;stroke-width:1.5}.bm .upb path{fill:#fff}
+   .legend{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:8.5pt;color:#555;margin:6px 0}.legend span{display:inline-flex;align-items:center}
+   ol.acts{margin:0;padding-left:20px}ol.acts li{margin:0 0 7px;padding-left:4px}ul.good{margin:0;padding-left:18px}ul.good li{margin:0 0 5px}
+   .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.badge{border:1px solid #e6e6e6;border-radius:10px;padding:6px 8px;font-size:8.5pt}.badge b{display:block;font-size:9.5pt}
+   .bodysec{break-inside:auto;page-break-inside:auto}.mt{font-size:8.2pt}.mt td{padding:3px 4px}.bodies{max-width:250px}
+   .foot{margin-top:16px;padding-top:8px;border-top:1px solid #ddd;font-size:8pt;color:#777;display:flex;justify-content:space-between;gap:12px}`;
+  const pill=(t)=>`<span style="display:inline-block;background:#f1f1f1;border-radius:999px;padding:2px 9px;margin:2px 4px 2px 0;font-size:8.5pt">${rEsc(t)}</span>`;
+  return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>GymStart progress report</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap"><style>${css}</style></head><body>
+  <div class="hero"><img src="${ICON_PNG}" alt=""><div><div class="brand">GYM<i>START</i></div><h1>Progress report</h1>
+   <p>${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${firstDay?' · Training since '+fmtDate(firstDay)+' ('+weeksAll+' week'+(weeksAll>1?'s':'')+')':''}</p>
+   <p>Made on your phone. Your data never leaves your device.</p></div></div>
+  <div class="sec"><h2>Your plan</h2><div>${pill('Goal: '+g.name)}${pill(plan+' gym days a week')}${pill((LEVELS[pr.level]||{name:''}).name)}${pr.age?pill('Age '+pr.age):''}${pr.sex==='f'?pill('Female'):pr.sex==='m'?pill('Male'):''}${care.map(c=>pill(c)).join('')}${pr.nowKg?pill('Start weight '+pr.nowKg+' kg'):''}${pr.targetKg?pill('Target '+pr.targetKg+' kg'):''}</div><p style="margin:6px 0 0;color:#555">${rEsc(g.blurb||'')} ${rEsc(g.gets||'')}</p></div>
+  <div class="sec"><h2>How you're doing <small>overall score</small></h2><div class="scorebox">${rRing(score)}<div style="flex:1"><h3 style="font-size:18pt">${verdict}</h3>
+   <p style="margin:2px 0 8px;color:#555">Your score mixes four things. It goes up as you turn up, train every area, add weight and finish workouts.</p>
+   <div class="bars4">${[['Turning up',cons,`${perWk.toFixed(1)} of ${plan} a week`],['Training every area',cover,`${Math.round(cover*100)}%`],['Getting stronger',prog,`${upN} of ${liftsK.length} lifts up`],['Finishing workouts',finR,`${Math.round(finR*100)}%`]].map(([n,v,t])=>`<span>${n}</span><i><em style="width:${Math.round(v*100)}%"></em></i><span>${t}</span>`).join('')}</div></div></div></div>
+  <div class="sec"><h2>At a glance</h2><div class="kpis">${chip(all.length,'workouts')}${chip(fin.length,'finished')}${chip(sets.toLocaleString('en-GB'),'sets lifted')}${chip(Math.round(vol).toLocaleString('en-GB')+' kg','total lifted')}
+   ${chip(Math.round(mins/60*10)/10+' h','in the gym')}${chip(cardio+' min','cardio')}${chip(walks+' min','walks logged')}${chip(st.cur+' wk','current streak (best '+st.best+')')}
+   ${chip(ls.maxKg?ls.maxKg+' kg':'–','heaviest lift')}${chip(ls.gainEx?'+'+ls.gain+' kg':'–',ls.gainEx?'biggest gain: '+rEsc(EX[ls.gainEx].name):'biggest gain')}${chip(wChg==null?'–':(wChg>0?'+':'')+wChg.toFixed(1)+' kg','weight change')}${chip(earned.length+'/'+BADGES.length,'badges')}</div>
+   <p style="color:#555;margin:6px 0 0">This week: <b>${wk.gym}/${plan}</b> gym sessions, <b>${wk.mins}</b> of 150 active minutes, <b>${wk.str}</b> strength days.</p></div>
+  <div class="sec"><h2>Activity <small>last 12 weeks</small></h2><div class="grid2"><div class="box"><h3 style="font-size:11pt">Workouts per week</h3>${rBars(wkRows.map(x=>[x[0],x[1]]),{goal:plan,h:150})}</div>
+   <div class="box"><h3 style="font-size:11pt">Active minutes per week</h3>${rBars(wkRows.map(x=>[x[0],x[2]]),{goal:150,h:150})}</div></div><p style="font-size:8.5pt;color:#777;margin:4px 0 0">Green bars hit your plan (left) or the 150-minute health target (right).</p></div>
+  <div class="sec brk bodysec"><h2>Body map <small>last ${B.weeks===1?'week':B.weeks+' weeks'}</small></h2><div class="grid2" style="grid-template-columns:250px 1fr;align-items:start">
+   <div><div class="bodies"><figure><figcaption>FRONT</figcaption>${front}</figure><figure><figcaption>BACK</figcaption>${back}</figure></div>
+    <div class="legend">${LVN.map((n,i)=>`<span><span class="dot" style="background:${LVC[i]}"></span>${n}</span>`).join('')}<span><span class="dot" style="background:#2b7de9;border-radius:50%"></span>Getting stronger</span></div></div>
+   <div><table class="mt"><thead><tr><th>Area</th><th>Level</th><th class="n">Per week</th><th>Main exercises</th><th>Stronger</th></tr></thead><tbody>${musRows}</tbody></table>
+    <p style="font-size:8.5pt;color:#777">Well trained = 8+ sets a week for a muscle (90+ cardio minutes for heart and lungs).</p></div></div></div>
+  <div class="sec"><h2>What's going well</h2>${R.good.length?`<ul class="good">${R.good.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p>Do a few more workouts and your wins will show up here.</p>'}</div>
+  <div class="sec"><h2>How to make things better <small>your action plan</small></h2><ol class="acts">${acts.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+  ${liftRows?`<div class="sec"><h2>Strength progress <small>top weight per session</small></h2><table><thead><tr><th>Exercise</th><th class="n">Sessions</th><th class="n">First</th><th class="n">Latest</th><th class="n">Best</th><th class="n">Change</th><th>Trend</th><th class="n">Last reps</th><th>Last feel</th></tr></thead><tbody>${liftRows}</tbody></table></div>`:''}
+  ${cardioRows?`<div class="sec"><h2>Cardio</h2><div class="grid2"><table><thead><tr><th>Machine</th><th class="n">Total</th></tr></thead><tbody>${cardioRows}<tr><td><b>Walks logged</b></td><td class="n"><b>${walks} min</b></td></tr></tbody></table><div class="box"><p style="margin:0">Total cardio in the gym: <b>${cardio} min</b>. Health target: 150 active minutes a week${pr.goal==='lose'?', building to 300 for weight loss':''}.</p></div></div></div>`:''}
+  ${ws.length?`<div class="sec"><h2>Body weight</h2><div class="grid2" style="grid-template-columns:1.6fr 1fr"><div class="box">${ws.length>1?rLine(ws.map(w=>[dayN(w.date),+w.kg]),{target:+pr.targetKg||0,lab:v=>{const d=new Date(v*864e5);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}}):'<p>Log more weigh-ins to see a chart.</p>'}</div>
+   <div><table><thead><tr><th>Date</th><th class="n">Weight</th></tr></thead><tbody>${ws.slice(-10).reverse().map(w=>`<tr><td>${fmtDate(w.date)}</td><td class="n">${w.kg} kg</td></tr>`).join('')}</tbody></table>
+   <p style="font-size:9pt">${wChg!=null?`<b>${wChg>0?'+':''}${wChg.toFixed(1)} kg</b> since ${fmtDate(ws[0].date)}. `:''}${pr.targetKg&&ws.length?`${Math.abs(ws[ws.length-1].kg-pr.targetKg).toFixed(1)} kg to your target.`:''}</p></div></div></div>`:''}
+  ${wa.length?`<div class="sec"><h2>Waist</h2><table><thead><tr><th>Date</th><th class="n">Waist</th></tr></thead><tbody>${wa.slice(-8).reverse().map(w=>`<tr><td>${fmtDate(w.date)}</td><td class="n">${w.cm} cm</td></tr>`).join('')}</tbody></table>${S.heightCm&&wa.length?`<p style="font-size:9pt">Waist-to-height ratio: <b>${(wa[wa.length-1].cm/S.heightCm).toFixed(2)}</b> (under 0.5 is the healthy range).</p>`:''}</div>`:''}
+  ${earned.length?`<div class="sec"><h2>Badges earned <small>${earned.length} of ${BADGES.length}</small></h2><div class="badges">${earned.map(b=>`<div class="badge"><b>${b[1]} ${rEsc(b[2])}</b>${rEsc(b[3])}</div>`).join('')}</div></div>`:''}
+  ${hist?`<div class="sec brk"><h2>Workout history <small>last ${Math.min(40,all.length)} workouts</small></h2><table><thead><tr><th>Date</th><th>Workout</th><th class="n">Done</th><th class="n">Sets</th><th class="n">Kg lifted</th><th class="n">Min</th><th>Status</th></tr></thead><tbody>${hist}</tbody></table></div>`:''}
+  <div class="foot"><span><b>GymStart</b> by DIGITALE EYE Softwares · version ${APP_VER}</span><span>General fitness information, not medical advice. If you have a health condition or feel unwell, check with your GP.</span></div>
+  </body></html>`}
+function printReport(){let html;try{html=buildReport()}catch(e){toast('Could not make the report: '+e.message);return}
+  const name='GymStart-progress-report-'+today();const A=window.Android;
+  if(A&&A.printHtml){try{A.printHtml(html,name);return}catch(e){}}
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';f.setAttribute('aria-hidden','true');
+  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Printing is blocked here. Use the GymStart app or open the web version in your browser.')}setTimeout(()=>f.remove(),60000)},600)};
+  f.srcdoc=html;document.body.appendChild(f)}
+function reportCard(){return `<div class="card reportcard"><h2>📄 Progress report</h2><p>A detailed PDF of everything: your score, charts, body map, strength progress, weight, badges, history and a personal action plan for what to do next.</p>
+  <button class="btn primary big" style="--day:var(--ink)" type="button" data-act="report">Print my progress report</button>
+  <p class="hint">${window.Android&&window.Android.printHtml?'Choose <b>Save as PDF</b> as the printer to keep it on your phone, or pick a real printer.':'In the print window, choose <b>Save as PDF</b> to keep a copy.'}</p></div>`}
+
 /* ---------- render ---------- */
 const app=document.getElementById('app');
 let LASTTAB='';
@@ -2779,7 +2912,7 @@ function reviewCards(){
   return `<div class="card"><h2>Your coach review</h2><p class="muted">Based on everything you've logged so far, especially the last 4 weeks.</p>
    ${R.good.length?`<h3 class="rv good">✓ What you're doing right</h3><ul class="rvlist good">${R.good.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
    ${R.fix.length?`<h3 class="rv fix">→ How to improve</h3><ul class="rvlist fix">${R.fix.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p><b>Nothing to fix right now.</b> Keep doing what you\'re doing.</p>'}
-   <p class="hint">Want a deeper review? The <b>Save</b> tab copies everything for ChatGPT or Claude.</p></div>
+   <p class="hint">Want everything on paper? <b>Save › Print my progress report</b> makes a detailed PDF.</p></div>
   ${lifts.length?`<div class="card"><h2>Your lifts</h2><p class="muted">Heaviest weight each session. Tap one to see every set.</p>
    <div class="lifts">${lifts.map(([ex,h])=>{const last=h[h.length-1],kgH=h.filter(z=>z.top>0),best=kgH.length?Math.max(...kgH.map(z=>z.top)):0,first=kgH[0],c=(S.coach||{})[ex];
      const diff=first&&kgH.length>1?last.top-first.top:0;
@@ -2799,6 +2932,7 @@ function vProgress(){
    <p class="hint">Gym minutes are estimated: cardio time done plus about 2.5 min per strength set (including rest).</p></div>
   ${streakCard()}
   ${bodyCard()}
+  <button type="button" class="btn big" style="width:100%;margin:0 0 14px" data-act="report">📄 Print my progress report (PDF)</button>
   ${reviewCards()}
   <div class="card"><h2>Weight</h2>
    <div class="row"><label class="kg" for="wIn"><input id="wIn" inputmode="decimal" placeholder="${last?last.kg:'kg'}"><span class="muted">kg</span></label><button class="btn primary" style="--day:var(--ink)" type="button" data-act="addw">Log today</button></div>
@@ -2836,11 +2970,12 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='4.5';
+const APP_VER='4.6';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 
 const CHANGES=[
+ ['4.6','31 December 2026',['New: print your progress report. A detailed PDF with your overall score, charts, body map, strength progress, weight, waist, badges, workout history and a personal action plan, in GymStart style.','Find it at the top of Save & settings, or at the bottom of your body map in Stats. Choose Save as PDF to keep it on your phone.','The Save tab is simpler: backup and restore only.']],
  ['4.5','31 December 2026',['New body map in Stats: a front and back picture of your body, coloured by how much each muscle has been trained in the last 4 weeks (grey, orange, yellow, green).','Tap any muscle to see what it does, the exercises you\'ve done for it, where you\'re getting stronger, and how to improve it, with exercises you can add in one tap.','A balance check tells you if you push more than you pull, or train your front thighs much more than the back.']],
  ['4.4','31 December 2026',['Google Play version: ads come from Unity LevelPlay again.','A small ad now sits between exercises on the Today list, and a full-screen ad may show after you finish an exercise (at most one every few minutes, never in the middle of a set).']],
  ['4.3','28 December 2026',['Search in Moves: type an exercise or a muscle (squat, chest, abs) and add it to your workout in one tap.','Your reps from last time: each exercise now shows the weight and reps you did per set in your last session.','Four new background effects: Aurora, Bubbles, Sparkle and Energy, as well as Glow.','Buttons now respond when pressed, styled to match your look, with quiet tap sounds (Match look, Soft, Wood or Off) and a light vibration you can turn off.']],
@@ -2906,6 +3041,7 @@ function appearanceCard(){const sk=S.skin||'brand',m=S.mode||'auto';
 function vBackup(){
   return `<header class="meta"><span class="eyebrow">Keep your data</span><h1>Save &amp; settings</h1></header>
   <button type="button" class="aboutlink" data-act="about"><span>ⓘ About GymStart</span><span class="muted">by DIGITALE EYE Softwares ›</span></button>
+  ${reportCard()}
   <a class="guidelink" href="https://digitaleye2k-lang.github.io/first_rep_public_release/First-Rep-Guide.pdf" target="_blank" rel="noopener"><span class="gi">PDF</span><span><b>The complete guide</b><small>Every feature explained, with pictures · 24 pages</small></span><span aria-hidden="true">›</span></a>
   ${appearanceCard()}
   ${layoutCard()}
@@ -2915,12 +3051,11 @@ function vBackup(){
   ${voiceCard()}
   ${doorCard()}
   ${storageOK?'':'<div class="note">This browser is blocking storage, so progress will be lost when you close the page. Copy the export below after each workout.</div>'}
-  <div class="card"><h2>Export</h2><p>Your progress is saved on this phone only. Every week or two, save a backup file or copy it somewhere safe, like a note or an email to yourself.</p>
-   <p>To get an analysis, attach the file (or paste the text) in a chat with Claude and ask: <i>"How am I doing with my goal? What should I change next week?"</i></p>
+  <div class="card"><h2>Backup</h2><p>Your progress is saved on this phone only. Every week or two, save a backup file or copy it somewhere safe, like a note or an email to yourself. You can restore it below on a new phone.</p>
    <div class="row">${canSaveFile()?`<button class="btn primary big" style="--day:var(--ink)" type="button" data-act="savefile">Save as a file (.json)</button>`:''}
    <button class="btn ${canSaveFile()?'':'primary big'}" style="--day:var(--ink)" type="button" data-act="copy">Copy my progress</button></div>
    ${hasAndroidSave()?'<p class="hint">Files go to your phone\'s Downloads folder, in "GymStart".</p>':''}
-   <textarea id="exp" readonly aria-label="Exported progress">${exportData().replace(/</g,'&lt;')}</textarea></div>
+   <details><summary>Show the backup text</summary><textarea id="exp" readonly aria-label="Backup text">${exportData().replace(/</g,'&lt;')}</textarea></details></div>
   ${hasWatchBridge()?'<div class="card"><h2>Galaxy Watch</h2><p>Have the GymStart watch app installed? Today\'s workout is sent to your watch whenever you open this app, and sets you tick on the watch show up here.</p><p class="hint">Open this app once before your workout so the watch has today\'s plan.</p></div>':''}
   <div class="card"><h2>Restore</h2><p class="muted">Moving to a new phone or browser? Open a backup file, or paste a saved export.</p>
    <label class="btn filebtn" for="impFile">Open a backup file</label><input id="impFile" type="file" accept=".json,application/json,text/plain" class="vh">
@@ -3150,11 +3285,12 @@ app.addEventListener('click',e=>{
   else if(a==='addw'){const v=parseFloat(($('wIn').value||'').replace(',','.'));if(!(v>30&&v<300)){toast('Enter your weight in kg, like 83.6');return}
     const k=today();S.weights=S.weights.filter(x=>x.date!==k);S.weights.push({date:k,kg:Math.round(v*10)/10});save();toast('Weigh-in saved')}
   else if(a==='delw'){S.weights=S.weights.filter(x=>x.date!==b.dataset.date);save()}
-  else if(a==='copy'){const ta=$('exp');const txt=ta.value;
+  else if(a==='copy'){const ta=$('exp');const txt=ta.value;const dt=ta.closest('details');if(dt)dt.open=true;
     try{navigator.clipboard.writeText(txt).then(()=>toast('Copied. Paste it somewhere safe.'),()=>{ta.focus();ta.select();toast('Text selected. Use Copy from your phone menu.')})}catch(err){ta.focus();ta.select();toast('Text selected. Use Copy from your phone menu.')}
     return}
   else if(a==='import'){restoreFrom($('imp').value);return}
   else if(a==='savefile'){saveFile();return}
+  else if(a==='report'){printReport();return}
   else if(gAct(a,b))return;
   else if(a==='sound'){S.sound=b.dataset.v;if(S.sound==='custom'&&!customSound()){const f=document.getElementById('sndfile');if(f)f.click();return}save();unlock();alarmOnce(S.sound);render();return}
   else if(a==='sndtest'){unlock();if(b.dataset.v==='custom'&&!customSound()){toast('Pick a sound file first');return}alarmOnce(b.dataset.v);return}

@@ -1,4 +1,8 @@
-**GymStart 4.5**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+**GymStart 4.6**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+
+New in 4.6:
+- Print a detailed progress report as a PDF (score, charts, body map, strength, weight, badges, history, action plan)
+- Simpler Save tab
 
 New in 4.5:
 - Body map in Stats: front and back figure coloured by training per muscle, tap for what you did and how to improve
