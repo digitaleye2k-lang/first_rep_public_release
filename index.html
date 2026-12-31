@@ -671,6 +671,11 @@ body.wide main>section.dayview{display:grid}
 :root[data-look="sport"] button:active,:root[data-look="sport"] summary:active{transform:translateY(2px) scale(.97)}
 :root[data-look="clean"] button:active,:root[data-look="clean"] summary:active{transform:scale(.975)}
 @media (prefers-reduced-motion: reduce){#ripples{display:none}}
+
+/* 4.4: banner gap between exercises (the real ad is drawn over .adbox by the Android app) */
+.adslot{display:flex;flex-direction:column;align-items:center;gap:4px;margin:4px 0}
+.adslot small{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.adbox{width:300px;max-width:100%;height:250px;border-radius:12px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box;color:var(--muted);overflow:hidden}
 </style>
 
 <div class="fx" id="fx" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><b class="sweep"></b><b class="floor"></b></div><div id="ripples" aria-hidden="true"></div>
@@ -2077,6 +2082,25 @@ function ripple(b,e){if(RM)return;const r=b.getBoundingClientRect();if(!r.width|
 document.addEventListener('pointerdown',e=>{if(e.button>0)return;const b=e.target.closest('button,summary,a.btn,a.vid,.opt');if(!b||b.disabled)return;
   const strong=b.matches('.tick,.btn.primary,[data-act="set"],[data-act="startwk"],[data-act="finish"],[data-act="build"],[data-act="xadd"]');
   hap(strong?'confirm':b.closest('#tabs')?'tick':'tap');tapSound(strong);ripple(b,e)},{passive:true});
+
+/* ---------- 4.4: LevelPlay banner between exercises, full-screen ad after an exercise (Google Play version) ---------- */
+const AD_TIPS=['Breathe out as you push, in as you lower.','Water between every exercise.','Slow and steady beats fast and sloppy.','Last 2 reps should feel hard, not impossible.','Rest is part of the workout.'];
+function bannerOn(){try{const A=window.Android;return !!(A&&A.bannerReady&&A.bannerReady())}catch(e){return false}}
+function adSlot(i){return `<div class="adslot" aria-hidden="true"><small>Advert</small><div class="adbox"><span>💡 ${AD_TIPS[i%AD_TIPS.length]}</span></div></div>`}
+let AD_LAST='',AD_RAF=0;
+function adSync(){AD_RAF=0;const A=window.Android;if(!A||!A.bannerAt)return;let msg='-1';
+  try{if(tab==='today'&&!document.querySelector('.scrim')&&document.visibilityState!=='hidden'){
+    const vh=innerHeight;let bottom=vh;
+    const nav=document.getElementById('tabs');if(nav&&!document.body.classList.contains('rail')){const r=nav.getBoundingClientRect();if(r.height&&r.top>vh*.5)bottom=Math.min(bottom,r.top)}
+    document.querySelectorAll('.dock').forEach(d=>{const r=d.getBoundingClientRect();if(r.height>4&&r.top>vh*.4)bottom=Math.min(bottom,r.top)});
+    let best=null,bv=0;document.querySelectorAll('.adslot .adbox').forEach(el=>{const r=el.getBoundingClientRect();if(r.width<299)return;const v=Math.min(r.bottom,bottom)-Math.max(r.top,0);if(v>bv){bv=v;best=r}});
+    if(best)msg=[best.left,best.top+scrollY,best.width,0,bottom].map(v=>Math.round(v*10)/10).join(',')}}catch(e){}
+  if(msg===AD_LAST)return;AD_LAST=msg;const a=msg.split(',').map(Number);try{if(a.length<5)A.bannerAt(-1,0,0,0,0);else A.bannerAt(a[0],a[1],a[2],a[3],a[4])}catch(e){}}
+const adSoon=()=>{if(!AD_RAF)AD_RAF=requestAnimationFrame(adSync)};
+if(window.Android&&window.Android.bannerAt){addEventListener('scroll',adSoon,{passive:true});addEventListener('resize',adSoon);document.addEventListener('toggle',adSoon,true);setInterval(adSync,500)}
+window.onBannerReady=()=>{if(tab==='today')render();adSoon()};
+try{if(window.Android&&window.Android.bannerAt){const sh=document.getElementById('sheetHost');if(sh)new MutationObserver(()=>adSync()).observe(sh,{childList:true})}}catch(e){}
+function exAd(key){try{const A=window.Android;if(!A||!A.onExerciseDone)return;const ss=S.log[key];if(!ss||!ss.items.some(x=>!x.done))return;setTimeout(()=>{try{A.onExerciseDone()}catch(e){}},3200)}catch(e){}}
 /* ---------- render ---------- */
 const app=document.getElementById('app');
 let LASTTAB='';
@@ -2117,7 +2141,7 @@ function gymView(p0){
   const s=sess(selDate,selDay),p={...p0,col:s.col||p0.col,items:s.planItems};
   const n=s.items.filter(x=>x.done).length, tot=p.items.length;
   const est=p.items.reduce((a,it)=>a+(it.mins||it.sets*2.5+1),0);
-  const cards=p.items.map((it,i)=>exCard(it,s.items[i],i,p)).join('');
+  const bOn=bannerOn(),cards=p.items.map((it,i)=>exCard(it,s.items[i],i,p)+(bOn&&(i===1||i===4)&&i<p.items.length-1?adSlot(i):'')).join('');
   return `<section class="dayview" style="--day:${col(p.col)}">
    ${S.seenBasics?'':`<button type="button" class="newbie" data-act="gobasics"><b>New to the gym?</b><span>Read the 3-minute basics first: what reps and sets mean, how heavy to go, what to do on day one.</span><span class="go" aria-hidden="true">→</span></button>`}
    ${gpCard()}
@@ -2271,11 +2295,11 @@ function demoBlock(it,i,st){if(!ANIM[it.ex])return '';const id='big-'+i+'-'+it.e
    <div class="row"><button type="button" class="btn" data-act="demo-play" data-id="${id}">${a&&a.paused||(!a&&RM)?'▶ Play':'❚❚ Pause'}</button><button type="button" class="btn" data-act="demo-slow" data-id="${id}">${a&&a.speed!==1?'Normal speed':'Slow motion'}</button></div>
    ${it.sets?`<button type="button" class="btn primary big" data-act="pace" data-i="${i}" data-id="${id}">${pacing?'Stop following':'Follow along: '+it.reps+' reps'}</button><p class="hint">Do each rep with the stick figure. It beeps at the start of every rep and counts to ${it.reps} for you.</p>`:''}</div>`}
 function doSet(key,i,j,force){const ss=S.log[key];if(!ss)return;const p={col:ss.col},it=ss.planItems[i],st=ss.items[i];
-  prepSt(st,it);st.sets[j]=force===undefined?!st.sets[j]:force;if(!ss.start)ss.start=Date.now();st.done=st.sets.every(Boolean);if(!st.done)st.feel=null;
+  prepSt(st,it);const wasDone=!!st.done;st.sets[j]=force===undefined?!st.sets[j]:force;if(!ss.start)ss.start=Date.now();st.done=st.sets.every(Boolean);if(!st.done)st.feel=null;
   if(st.sets[j]&&!(numKg(st.kgs[j])>0)){const f=st.kgs[j-1]||suggestKg(it.ex);if(f)st.kgs[j]=f}
   if(st.sets[j]&&!st.done){startTimer({kind:'rest',secs:restSecs(),label:'Rest · then '+EX[it.ex].name+' set '+(st.sets.indexOf(false)+1),name:EX[it.ex].name,next:st.sets.indexOf(false)+1,key,i,color:col(p.col)})}
   if(st.done){toast('All sets done. How did it feel?');if(T&&T.kind==='rest'){T=null;unwake()}}
-  save();render();voiceAfterSet(key,i,j)}
+  save();render();voiceAfterSet(key,i,j);if(st.done&&!wasDone)exAd(key)}
 function walkMins(k){return S.walks.filter(w=>w.date===k).reduce((a,w)=>a+w.mins,0)}
 function walkView(p){
   const m=walkMins(selDate);
@@ -2674,11 +2698,12 @@ function exportData(){
 }
 
 /* ---------- About ---------- */
-const APP_VER='4.3';
+const APP_VER='4.4';
 const isPlayApp=()=>{try{return !!(window.Android&&window.Android.isPlay&&window.Android.isPlay())}catch(e){return false}};
 const privacyNeeded=()=>{try{return !!(window.Android&&window.Android.privacyOptionsRequired&&window.Android.privacyOptionsRequired())}catch(e){return false}};
 
 const CHANGES=[
+ ['4.4','31 December 2026',['Google Play version: ads come from Unity LevelPlay again.','A small ad now sits between exercises on the Today list, and a full-screen ad may show after you finish an exercise (at most one every few minutes, never in the middle of a set).']],
  ['4.3','28 December 2026',['Search in Moves: type an exercise or a muscle (squat, chest, abs) and add it to your workout in one tap.','Your reps from last time: each exercise now shows the weight and reps you did per set in your last session.','Four new background effects: Aurora, Bubbles, Sparkle and Energy, as well as Glow.','Buttons now respond when pressed, styled to match your look, with quiet tap sounds (Match look, Soft, Wood or Off) and a light vibration you can turn off.']],
  ['4.2','22 December 2026',['New moving background glow: soft coloured light drifts slowly behind the app, styled to match each look (a sweeping light in Bold sport).','Choose Moving, Still or Off in Save & settings › Look & layout. It stays still if your phone is set to reduce motion.']],
  ['4.1','22 December 2026',['Your plan can now fit you: optionally tell GymStart your age range, sex and anything to know (bad knees, bad back, shoulder problems, pregnancy, a health condition).','Exercises that could make a problem worse are swapped for gentler ones, rest and reps adjust, and how-to guides suggest a starting weight for you.','Your answers stay on your phone. Change them any time in Week › Change my goal or days.']],
@@ -2707,7 +2732,7 @@ function vAbout(){
    <p class="madeby">Made by <b>DIGITALE EYE Softwares</b></p><p class="muted" style="margin-top:-6px">© ${new Date().getFullYear()} DIGITALE EYE Softwares. All rights reserved.</p></div>
   <div class="card"><h2>Your privacy</h2>
    <p>There's no account and no sign-up. Your workouts, weights and notes are saved <b>only on this phone</b>. We never see them. They leave your phone only if you save or copy a backup yourself.</p>
-   ${isPlayApp()?`<p>This version is free because it sometimes shows one full-screen ad from <b>Google AdMob</b>: after every few finished workouts, and when you finish a Gym Game. Never in the middle of a set. Want a break? Watch one short video in Save &amp; settings for <b>3 days with no ads</b>. To show ads, Google and its partners may use your phone's advertising ID and basic device information. If you're in the UK or EU, Google's consent form asked whether ads can be personalised, and you can change it below.</p>
+   ${isPlayApp()?`<p>This version is free because it shows ads from <b>Unity Ads</b> (Unity LevelPlay): a small ad between exercises on the Today list, and now and then a full-screen ad after you finish an exercise, a workout or a Gym Game (at most one every few minutes, never in the middle of a set). To show ads, Unity and its ad partners may use your phone's advertising ID and basic device information. You chose whether ads can be personalised when you first opened the app, and you can change it below.</p>
    ${privacyNeeded()?'<button type="button" class="btn" data-act="adprivacy">Change my ad choice</button>':''}
    <p class="hint">You can also reset or delete your advertising ID in your phone's Settings → Privacy → Ads.</p>`:''}</div>
   <div class="card"><h2>Health note</h2><p>This app gives general fitness information, not medical advice. If you have a health condition, are pregnant, or haven't exercised in a long time, check with your GP first. Stop if you feel chest pain, faintness or sharp pain.</p></div>
@@ -2810,7 +2835,7 @@ function adSheet(){const host=$('sheetHost');let st='';try{st=window.Android.adS
   host.innerHTML=`<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" style="--day:var(--ink)">
    <span class="eyebrow">Ad check</span><h2>Why isn't an ad showing?</h2>
    <p style="white-space:pre-line">${st.replace(/</g,'&lt;')}</p>
-   <div class="row"><button class="btn primary" type="button" data-ad="show">Show an ad now</button><button class="btn" type="button" data-ad="suite">Ad inspector</button><button class="btn ghost" type="button" data-ad="close">Close</button></div></div></div>`;
+   <div class="row"><button class="btn primary" type="button" data-ad="show">Show an ad now</button><button class="btn" type="button" data-ad="suite">Unity test suite</button><button class="btn ghost" type="button" data-ad="close">Close</button></div></div></div>`;
   host.onclick=e=>{const b=e.target.closest('[data-ad]');if(!b){if(e.target.classList.contains('scrim'))host.innerHTML='';return}
     const v=b.dataset.ad;host.innerHTML='';try{if(v==='show')window.Android.showTestAd();if(v==='suite')window.Android.adTestSuite()}catch(err){}}}
 /* ---------- notification bar, Back button and Exit (Android app) ---------- */
@@ -2953,7 +2978,7 @@ app.addEventListener('click',e=>{
   else if(a==='adprivacy'){try{window.Android.privacyOptions()}catch(err){}return}
   else if(a==='gotoday'){selDay=b.dataset.day;selDate=dk(weekDates()[DAYS.indexOf(selDay)]);tab='today'}
   else if(a==='start'){const it=p.items[i];if(!s.start)s.start=Date.now();save();startTimer({kind:'work',secs:it.mins*60,label:EX[it.ex].name+' · '+it.mins+' min',name:EX[it.ex].name,key:selDate+'|'+selDay,i,color:col(p.col)})}
-  else if(a==='mark'){s.items[i].done=true;if(!s.start)s.start=Date.now();save()}
+  else if(a==='mark'){const was=s.items[i].done;s.items[i].done=true;if(!s.start)s.start=Date.now();save();if(!was)exAd(selDate+'|'+selDay)}
   else if(a==='undo'){s.items[i].done=false;save()}
   else if(a==='set'){unlock();doSet(selDate+'|'+selDay,i,+b.dataset.j)}
   else if(a==='thumb'||a==='demo-play'){const st=stOf(b.dataset.id);st.paused=!st.paused;unlock();if(a==='demo-play')b.textContent=st.paused?'▶ Play':'❚❚ Pause';return}

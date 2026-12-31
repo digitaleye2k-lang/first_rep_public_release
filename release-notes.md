@@ -1,4 +1,7 @@
-**GymStart 4.3**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+**GymStart 4.4**: a free, simple gym coach for beginners, by DIGITALE EYE Softwares.
+
+New in 4.4:
+- Google Play version: ads from Unity LevelPlay again, with a small ad between exercises and a full-screen ad after a finished exercise (at most one every few minutes)
 
 New in 4.3:
 - Search in Moves and add any exercise to your workout
